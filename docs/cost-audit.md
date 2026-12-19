@@ -27,6 +27,7 @@ Each dependency is classified as one of:
 | Docker | Packaging (deployment A) | Free, verified for the engine | Optional | Docker Engine is open source. Docker Desktop has its own licence terms for larger organisations; the owner should check them if they use it |
 | A server to run the container | Hosting (deployment A) | Free with limits / host's price | Owner's choice | Your own computer costs nothing. Any hosting company's price is outside this project and was not assumed |
 | Template question generator (this repo) | New validated questions | Free, verified | Always on | Uses only the compiler service; no external API |
+| Wandbox (wandbox.org) | Compiler on Workers (default there) | Free with limits; **approved by the owner on 19 December 2026** | On for Cloudflare (`COMPILER_PROVIDER = "wandbox"` in `wrangler.toml`); off elsewhere | No account, key, card or plan: there is nothing to be billed for. Its README FAQ says it may be used "for lectures or commercially", with unpublished limits on access from one IP address, and no SLA. Piston (emkc.org), the other public option checked, is **not usable**: since 15 February 2026 it needs a key, which its README says is not given for individual or university projects |
 | Judge0 CE, **self-hosted** | Compiler on Workers | Free with limits | Off unless `COMPILER_PROVIDER=judge0` + your `JUDGE0_URL` | Open-source software (GPL-3.0). It needs a Linux VM with cgroup support, at your host's price |
 | Judge0, **hosted** (RapidAPI, judge0.com, sulu.sh) | Same | **Potentially paid** | **Refused** unless `JUDGE0_COST_APPROVED=true` | judge0.com, ce.judge0.com and rapidapi.com could not be reached from the build environment, so plan terms could not be checked. "Judge0 is free" is not assumed |
 | Cloudflare Workers, D1 (R2 not used) | Deployment B | Free with limits, **quotas unverified** | Optional | developers.cloudflare.com could not be reached from the build environment. A free plan exists, but its current request, CPU and D1 limits were not confirmed here. The Workers per-request CPU limit may be too low for password hashing (see deployment.md) |
@@ -54,6 +55,7 @@ Before any service that may cost money is turned on, the owner must decide. The 
 | To turn on | You must set | Do this only after |
 |---|---|---|
 | Claude API features | `AI_PAID_API_APPROVED=true` and `ANTHROPIC_API_KEY` | Accepting per-token API charges on your own Anthropic Console account |
+| Wandbox | `COMPILER_PROVIDER=wandbox` (already set for Cloudflare) | Approved 19 December 2026. Free, no account; the trade-offs are listed in compiler-service.md |
 | Hosted Judge0 | `JUDGE0_COST_APPROVED=true` (plus its key) | Checking that the plan is free, or accepting its price; and making sure it cannot auto-upgrade or add overage charges |
 | Cloudflare deployment | Your own Cloudflare account | Checking the current free-plan limits yourself; do not add billing details unless you decide to |
 

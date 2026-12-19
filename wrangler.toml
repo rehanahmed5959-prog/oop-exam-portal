@@ -1,5 +1,7 @@
 # Cloudflare Workers deployment (API + static frontend + D1 database).
-# Workers cannot run g++ (and must never run student code): code execution uses a Judge0 server you run (JUDGE0_URL).
+# Workers cannot run g++ (and must never run student code): C++ runs on Wandbox (wandbox.org), a free
+# public online compiler with no account or key, approved by the project owner (docs/cost-audit.md).
+# You can use your own Judge0 server instead (JUDGE0_URL + COMPILER_PROVIDER = "judge0").
 # See docs/deployment.md for the step-by-step guide and free-tier limits.
 name = "oop-exam-portal"
 main = "server/src/worker.js"
@@ -25,6 +27,9 @@ INSTRUCTOR_USERNAMES = ""
 RUN_TIME_LIMIT_MS = "3000"
 RUN_MEMORY_LIMIT_MB = "256"
 RUNNER_CONCURRENCY = "2"
+COMPILER_PROVIDER = "wandbox"
+# WANDBOX_COMPILER = "gcc-13.2.0"   # default "auto": the newest released GCC Wandbox lists
+# WANDBOX_HEALTH_INTERVAL_MIN = "30" # each health check is one real compile on Wandbox
 # JUDGE0_URL = "https://judge0.your-server.example"
 # Hosted Judge0 (RapidAPI, judge0.com, sulu.sh) is refused unless you have checked its price and set:
 # JUDGE0_COST_APPROVED = "true"

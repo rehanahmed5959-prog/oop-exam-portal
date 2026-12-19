@@ -230,10 +230,13 @@ export function CompilerBadge({ status, compact = false }) {
     status.responseMs != null ? `health check took ${status.responseMs} ms` : null,
     status.usingFallback ? `using the verified backup ${status.fallback?.name}` : null,
     status.retryAfterSec ? `retry in about ${status.retryAfterSec} s` : null,
+    status.provider === 'wandbox' ? 'code runs on Wandbox, a free online compiler: each run can take 10–60 seconds' : null,
   ].filter(Boolean).join('; ');
+  const slow = status.provider === 'wandbox' && status.status !== 'configuration_error';
   return (
     <span className={`cstatus ${cls}`} role="status" title={title}>
       <span className="cdot" aria-hidden="true" />{label}{!compact && status.usingFallback ? ' (backup)' : ''}
+      {slow && !compact && <span className="cstatus-note">Free online compiler: a run can take up to a minute</span>}
     </span>
   );
 }

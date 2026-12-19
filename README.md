@@ -7,7 +7,7 @@ A study and exam-simulation portal for a C++ object-oriented programming final, 
 
 Each exam has its own question bank, paper blueprint, marking and progress tracking.
 
-- **Real C++ compilation:** g++ in a resource-limited sandbox, or a Judge0 server. No simulated output. A compiler outage is never counted against a student: affected exam answers wait for re-marking.
+- **Real C++ compilation:** g++ in a resource-limited sandbox; on Cloudflare, Wandbox (a free online compiler, no key); or a Judge0 server. No simulated output. A compiler outage is never counted against a student: affected exam answers wait for re-marking.
 - **Timed exam simulator:** server-enforced deadline, autosave, refresh recovery, auto-submit, results by question and topic.
 - **Practice:** 132 validated questions (39 lab, 93 theory), plus a free template generator that builds new questions verified by real compilation.
 - **Marking that goes beyond "it compiles":** hidden tests, rubric checks for the required OOP constructs, AddressSanitizer memory checks, and graders for MCQ, output prediction, written answers, FURPS+ and diagrams.
@@ -55,14 +55,14 @@ npm test
 npm run validate-bank
 ```
 
-`npm test` runs 156 server tests: compiler (including the 20 mandatory compiler cases), Judge0 client fault injection, graders, validator, API, AI and the template generator. `npm run validate-bank` checks all 132 questions with the real compiler. There is also a Playwright walkthrough in `e2e/walkthrough.cjs`. See `docs/test-report.md`.
+`npm test` runs 192 server tests: compiler (including the 20 mandatory compiler cases), Judge0 and Wandbox client fault injection, graders, validator, API, AI and the template generator. `npm run validate-bank` checks all 132 questions with the real compiler. There is also a Playwright walkthrough in `e2e/walkthrough.cjs`. See `docs/test-report.md`.
 
 ## Project layout
 
 ```
 server/            Hono API (Node and Cloudflare Workers)
   src/runner/      g++ sandbox (runwrap.c)
-  src/compiler/    compiler service layer, Judge0 provider, error classification
+  src/compiler/    compiler service layer, Wandbox and Judge0 providers, error classification
   src/generator/   zero-cost template question generator
   src/eval/        marking engines
   src/bank/        curated questions, validator, validation manifest

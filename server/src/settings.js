@@ -1,6 +1,7 @@
 // Environment-based settings shared by the Node and Workers entry points.
 // Must not import Node-only modules: the Worker bundle includes this file.
 import { createJudge0Provider } from './compiler/judge0.js';
+import { createWandboxProvider } from './compiler/wandbox.js';
 import { InfraError } from './compiler/errors.js';
 
 export function readConfig(env) {
@@ -43,4 +44,23 @@ export function createJudge0FromEnv(env, { name = 'judge0' } = {}) {
   // A real health check costs one submission, so on a hosted plan it runs rarely (default every 30 min).
   provider.healthTtlMs = n(env.JUDGE0_HEALTH_INTERVAL_MIN, 30) * 60000;
   return provider;
+}
+
+// Wandbox: free public compiler, no key. Approved by the project owner for the Cloudflare deployment
+// (docs/cost-audit.md). Its per-IP limits are unpublished, so the health check runs rarely.
+export function createWandboxFromEnv(env, { name = 'wandbox' } = {}) {
+  const n = (v, d) => (v != null && v !== '' ? Number(v) : d);
+  const provider = createWandboxProvider({
+    name, url: env.WANDBOX_URL || 'https://wandbox.org', compiler: env.WANDBOX_COMPILER || 'auto',
+    ...runLimits(env), concurrency: n(env.WANDBOX_CONCURRENCY, 2), requestTimeoutMs: n(env.WANDBOX_REQUEST_TIMEOUT_MS, 45000),
+  });
+  provider.healthTtlMs = n(env.WANDBOX_HEALTH_INTERVAL_MIN, 30) * 60000;
+  return provider;
+}
+
+/** Remote providers usable everywhere (Node and Workers). */
+export function createRemoteProvider(env, kind) {
+  if (kind === 'judge0') return createJudge0FromEnv(env, { name: 'judge0' });
+  if (kind === 'wandbox') return createWandboxFromEnv(env, { name: 'wandbox' });
+  return null;
 }

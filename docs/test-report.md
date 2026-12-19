@@ -2,7 +2,9 @@
 
 Test environment: Linux container, Node 22.23, g++ 13.3, Chromium through Playwright. Date: 2026-12-19.
 
-**Result: all automated checks pass.** That does not mean the software is error-free. What was *not* tested is listed at the end and in `limitations.md`. Every defect found along the way is recorded in `defect-log.md` (DEF-001 to DEF-029, all fixed and re-tested).
+**Result: all automated checks pass.** That does not mean the software is error-free. What was *not* tested is listed at the end and in `limitations.md`. Every defect found along the way is recorded in `defect-log.md` (DEF-001 to DEF-032, all fixed and re-tested).
+
+**Wandbox** (the free compiler used on Cloudflare) was checked against the real wandbox.org on 2026-12-19: 16 of the 17 compile-and-run acceptance cases pass; the 17th (a 1.3 MB input) is over Wandbox's size limit and is correctly reported as an infrastructure error. See `compiler-service.md`.
 
 **Not verified, and so not claimed:** a real Judge0 server, and any production deployment (Cloudflare or a public host). The Judge0 client passes every test against an API-faithful test double, but the Judge0 path must not be called fully operational until it is checked against a real server (see `compiler-service.md`).
 
@@ -35,14 +37,16 @@ The last command is the browser walkthrough. Run it on a fresh database, with `I
 | Suite | File | Tests | Result | What it covers |
 |---|---|---|---|---|
 | Compiler | `server/test/compiler.test.js` | 20 | pass | Real g++ runs (see below) |
-| Compiler acceptance (Section 16) | `server/test/compiler-acceptance.test.js` | 39 | pass | The 20 mandatory cases on the local provider and the Judge0 test double, plus the sandbox file-access test |
+| Compiler acceptance (Section 16) | `server/test/compiler-acceptance.test.js` | 56 | pass | The 20 mandatory cases on the local provider and the Judge0 and Wandbox test doubles, plus the sandbox file-access test |
 | Judge0 client and service layer | `server/test/judge0.test.js` | 19 | pass | Protocol, fault injection, dedupe, breaker, fallback rules, status, cost gate, exam pending/re-mark, no-compiler mode |
+| Wandbox client | `server/test/wandbox.test.js` | 19 | pass | Protocol, compiler choice, student line numbers, time/memory limits, sandbox faults and forged faults, 403/413/429/503, dropped connection, settings, Run endpoint |
 | Evaluators | `server/test/evaluators.test.js` | 18 | pass | Every grader, including cheating attempts |
 | Validator | `server/test/validator.test.js` | 12 | pass | The gate rejects bad questions |
 | API / integration | `server/test/api.test.js` | 24 | pass | Auth, security, lab/theory practice and exams end to end, separate dashboards, blank answers |
 | AI pipeline | `server/test/ai.test.js` | 12 | pass | Generation and feedback with a fake Claude client; the paid-AI approval gate |
 | Template generator | `server/test/templates.test.js` | 12 | pass | Every template family × 3 seeds passes the validation gate; API |
-| **Total** | | **156** | **156 pass, 0 fail, 0 skipped** | |
+| **Total** | | **192** | **192 pass, 0 fail, 0 skipped** | |
+| Wandbox, real service | manual script, 2026-12-19 | 17 cases + health check + app check | 16 pass; case 17 over the size limit (reported as infrastructure) | The provider and service layer against the real wandbox.org; the Node app with `COMPILER_PROVIDER=wandbox`: Run, reference solution 10/10, starter 0/10 |
 | Question bank | `npm run validate-bank` | 132 questions | 132 valid | Each reference solution scores full marks with the real compiler; each starter scores ≤ 50% |
 | Browser walkthrough | `e2e/walkthrough.cjs` | 24 steps | 24 pass, 0 console errors | Full user and instructor journey on desktop and phone width |
 | Outage walkthrough | manual, Playwright | – | pass | Server pointed at an unreachable Judge0: editor keeps the code, the badge shows the problem, an exam answer is held as pending, "Retry marking" explains itself |
@@ -51,30 +55,30 @@ The last command is the browser walkthrough. Run it on a fresh database, with `I
 
 ## Section 16: the 20 mandatory compiler cases
 
-Each case runs against two providers: **local** (real g++ in the real sandbox) and **judge0-double**. The second is our Judge0 client speaking HTTP to `server/test/judge0-double.js`, a test double that implements the Judge0 CE API and executes with the real local runner.
+Each case runs against three providers: **local** (real g++ in the real sandbox), **judge0-double** and **wandbox-double**. The doubles are our Judge0 and Wandbox clients speaking HTTP to `server/test/judge0-double.js` and `server/test/wandbox-double.js`, test doubles that implement those APIs and execute with the real local runner. Cases 1–17 were also run once against the **real wandbox.org** (last column).
 
-| # | Case | Local | Judge0 double |
-|---|---|---|---|
-| 1 | Hello world | pass | pass |
-| 2 | stdin/stdout | pass | pass |
-| 3 | Multiple test cases | pass | pass |
-| 4 | Classes | pass | pass |
-| 5 | Constructors/destructors | pass | pass |
-| 6 | Inheritance | pass | pass |
-| 7 | Virtual functions | pass | pass |
-| 8 | Operator overloading | pass | pass |
-| 9 | Dynamic memory | pass | pass |
-| 10 | Templates | pass | pass |
-| 11 | STL | pass | pass |
-| 12 | Copy constructors | pass | pass |
-| 13 | Exceptions | pass | pass |
-| 14 | Syntax errors (diagnostics, no tests run, no retry) | pass | pass |
-| 15 | Runtime errors | pass | pass |
-| 16 | Infinite loops (timeout) | pass | pass |
-| 17 | Large input (200,000 numbers) | pass | pass |
-| 18 | Provider downtime → infrastructure error, HTTP 503, status "temporarily unavailable" | pass | pass |
-| 19 | Network interruption after submit → `unknown_status`, exactly one submission | n/a | pass |
-| 20 | Polling failures → retried within the deadline, then `polling_failed`, never resubmitted | n/a | pass |
+| # | Case | Local | Judge0 double | Wandbox double | Real wandbox.org |
+|---|---|---|---|---|---|
+| 1 | Hello world | pass | pass | pass | pass |
+| 2 | stdin/stdout | pass | pass | pass | pass |
+| 3 | Multiple test cases | pass | pass | pass | pass |
+| 4 | Classes | pass | pass | pass | pass |
+| 5 | Constructors/destructors | pass | pass | pass | pass |
+| 6 | Inheritance | pass | pass | pass | pass |
+| 7 | Virtual functions | pass | pass | pass | pass |
+| 8 | Operator overloading | pass | pass | pass | pass |
+| 9 | Dynamic memory | pass | pass | pass | pass |
+| 10 | Templates | pass | pass | pass | pass |
+| 11 | STL | pass | pass | pass | pass |
+| 12 | Copy constructors | pass | pass | pass | pass |
+| 13 | Exceptions | pass | pass | pass | pass |
+| 14 | Syntax errors (diagnostics, no tests run, no retry) | pass | pass | pass | pass |
+| 15 | Runtime errors | pass | pass | pass | pass |
+| 16 | Infinite loops (timeout) | pass | pass | pass | pass |
+| 17 | Large input (200,000 numbers) | pass | pass | pass | 413: over the size limit, reported as infrastructure |
+| 18 | Provider downtime → infrastructure error, HTTP 503, status "temporarily unavailable" | pass | pass | pass (`wandbox.test.js`: 503, 403, sandbox faults) | n/a (fault injection) |
+| 19 | Network interruption after submit → `unknown_status`, exactly one submission | n/a | pass | pass (`wandbox.test.js`) | n/a (fault injection) |
+| 20 | Polling failures → retried within the deadline, then `polling_failed`, never resubmitted | n/a | pass | n/a (Wandbox answers in one request; no polling) | n/a |
 
 The extra fault-injection tests in `judge0.test.js` cover: connection refused with exponential backoff; HTTP 500 on submit (not resubmitted); 429 with `Retry-After` (honoured, then succeeds); persistent 429; 503 maintenance; 401 credentials; work stuck in "Processing" (provider timeout); lost tokens; Judge0 status 13; and a refused port (configuration error).
 
@@ -218,6 +222,7 @@ The exam-structure test failed once in about 7 runs. The generator sometimes pic
 
 ## Not tested
 
+- Wandbox called from a deployed Cloudflare Worker (it was checked from Node), and Wandbox under many simultaneous students.
 - A real Judge0 server. The client is tested only against the Judge0 API test double: Judge0 needs cgroup support that the build container lacks, and hosted Judge0 was unreachable.
 - A production deployment of any kind, so "production deployment has been tested successfully" is **not** met.
 - Real Claude API calls; the client is tested only against a fake that checks the request shape.

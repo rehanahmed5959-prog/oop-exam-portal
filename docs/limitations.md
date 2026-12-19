@@ -14,6 +14,12 @@
 - **Local runner (Docker / Node).**
   - Full isolation (per-job uid plus no network) needs the server to run as root on Linux, and `--cap-add SYS_ADMIN` in Docker. Otherwise the server runs with weaker isolation and logs a warning.
   - The sandbox is rlimits plus a uid switch plus a network namespace. It is not a full container or seccomp jail, so for a public, high-risk deployment prefer Judge0 or an extra outer sandbox (for example gVisor).
+- **Wandbox (default on Cloudflare).**
+  - Code is compiled on a third party's servers (wandbox.org), whose sandbox has not been audited here. There is no uptime promise.
+  - Slow: 2–20 s a request, so marking a practice question can take up to a minute.
+  - An unpublished per-IP limit, shared by everyone using the site. When it is hit, students see "busy"; exam answers wait for re-marking.
+  - Requests over about 1 MB are refused (HTTP 413).
+  - Checked against the real service from Node, not from a deployed Worker.
 - **Judge0.**
   - **Not verified against a real Judge0 server or a production deployment.** It could not be self-hosted in the build environment (no cgroup v2), and hosted Judge0 was unreachable. The client is tested only against an API-faithful test double. Do not treat the Judge0 path as fully operational until it has been checked on your own server (see compiler-service.md).
   - Has no AddressSanitizer, so the memory check falls back to a static heuristic on the source code (`new`/`delete` pairing, `delete[]` for arrays, a destructor in classes that own memory). It is less precise than ASan.
@@ -44,7 +50,8 @@
 | Service | Required? | Used for | Credential (server-side only) |
 |---|---|---|---|
 | g++ / gcc on the host | Required for deployment A | Compiling and running C++ | – |
-| Judge0 CE | Required on Workers for programming features | Compiling and running C++ | `JUDGE0_AUTH_TOKEN` (self-hosted); hosted plans need `JUDGE0_COST_APPROVED=true` plus `JUDGE0_API_KEY` |
+| Wandbox | Default compiler on Workers | Compiling and running C++ | None (no account or key) |
+| Judge0 CE | Optional on Workers, instead of Wandbox | Compiling and running C++ | `JUDGE0_AUTH_TOKEN` (self-hosted); hosted plans need `JUDGE0_COST_APPROVED=true` plus `JUDGE0_API_KEY` |
 | Cloudflare Workers + D1 | Only for deployment B | Hosting and database | Wrangler login |
 | Claude API | Optional, paid | Question generation, AI feedback, AI written-answer judge | `AI_PAID_API_APPROVED=true` + `ANTHROPIC_API_KEY` |
 | Fonts | – | Bundled with the app (`@fontsource`); no runtime font CDN | – |

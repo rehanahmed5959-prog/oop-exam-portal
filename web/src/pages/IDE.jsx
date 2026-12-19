@@ -70,7 +70,7 @@ export default function IDE() {
       <div className="page-head">
         <div>
           <h1>C++ editor {f.runner && <CompilerBadge status={cstatus} />}</h1>
-          <p>Code is compiled with g++ ({'-std=c++17'}) on the server and run once per test case, inside a sandbox{f.runnerLimits ? ` limited to ${f.runnerLimits.timeLimitMs / 1000} s and ${f.runnerLimits.memoryLimitMb} MB per run` : ''}. Press Ctrl+Enter to run.</p>
+          <p>Code is compiled with g++ ({'-std=c++17'}) by the compiler service and run once per test case, inside a sandbox{f.runnerLimits ? ` limited to ${f.runnerLimits.timeLimitMs / 1000} s and ${f.runnerLimits.memoryLimitMb} MB per run` : ''}. Press Ctrl+Enter to run.</p>
         </div>
       </div>
       {!f.runner && <div className="notice error" style={{ marginBottom: 12 }}>No compiler service is configured on this server, so code cannot be run. Ask the administrator to set one up.</div>}

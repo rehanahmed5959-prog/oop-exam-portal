@@ -1,8 +1,8 @@
-// Cloudflare Workers entry point: D1 database, Judge0 runner (Workers cannot run g++), static assets binding.
+// Cloudflare Workers entry point: D1 database, a remote compiler (Workers cannot run g++), static assets binding.
 import { createD1Db } from './db/d1.js';
 import { createApp } from './app.js';
 import { createAi } from './ai/claude.js';
-import { readConfig, createJudge0FromEnv } from './settings.js';
+import { readConfig, createRemoteProvider } from './settings.js';
 import { createCompilerService } from './compiler/service.js';
 import { brokenProvider } from './compiler/broken.js';
 
@@ -11,14 +11,21 @@ async function init(env) {
   const config = readConfig(env);
   const db = createD1Db(env.DB);
   await db.migrate();
-  // Workers cannot spawn processes and must never execute student code themselves: code runs on an
-  // isolated Judge0 if one is configured; otherwise running code is unavailable (theory still works).
+  // Workers cannot spawn processes and must never execute student code themselves: code runs on a remote
+  // sandbox (Wandbox, or your own Judge0) if one is configured; otherwise running code is unavailable
+  // (theory still works). COMPILER_PROVIDER picks it; JUDGE0_URL alone also selects Judge0.
   let runner = null;
-  if (env.JUDGE0_URL) {
+  const kind = env.COMPILER_PROVIDER || (env.JUDGE0_URL ? 'judge0' : 'none');
+  if (kind === 'judge0' || kind === 'wandbox') {
     let primary;
-    try { primary = createJudge0FromEnv(env); } catch (e) { console.log('Compiler:', e.detail || e.message); primary = brokenProvider('judge0', e); }
-    runner = createCompilerService({ primary, log: console.log });
-  }
+    try { primary = createRemoteProvider(env, kind); } catch (e) { console.log('Compiler:', e.detail || e.message); primary = brokenProvider(kind, e); }
+    let fallback = null;
+    const fb = env.COMPILER_FALLBACK;
+    if (fb && fb !== 'none' && fb !== kind && (fb === 'judge0' || fb === 'wandbox')) {
+      try { fallback = createRemoteProvider(env, fb); } catch (e) { console.log('Fallback compiler not used:', e.detail || e.message); }
+    }
+    runner = createCompilerService({ primary, fallback, log: console.log });
+  } else if (kind !== 'none') console.log(`Compiler: provider "${kind}" is not available on Workers`);
   const ai = createAi(env, { runner, log: console.log });
   const { app, bank } = createApp({ db, runner, ai, config, log: console.log });
   await bank.seedIfNeeded();

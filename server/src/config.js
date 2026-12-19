@@ -2,12 +2,12 @@
 import { createLocalRunner } from './runner/local.js';
 import { createCompilerService } from './compiler/service.js';
 import { brokenProvider } from './compiler/broken.js';
-import { readConfig, runLimits, createJudge0FromEnv } from './settings.js';
+import { readConfig, runLimits, createRemoteProvider } from './settings.js';
 
 export { readConfig };
 
 function provider(env, kind, log) {
-  if (kind === 'judge0') return createJudge0FromEnv(env, { name: 'judge0' });
+  if (kind === 'judge0' || kind === 'wandbox') return createRemoteProvider(env, kind);
   if (kind === 'local') return Object.assign(createLocalRunner({ ...runLimits(env), concurrency: env.RUNNER_CONCURRENCY }), { kind: 'local' });
   if (kind && kind !== 'none') log(`Unknown compiler provider "${kind}" ignored`);
   return null;

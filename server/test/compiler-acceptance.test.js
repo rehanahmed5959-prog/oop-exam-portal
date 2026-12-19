@@ -2,6 +2,8 @@
 //   - "local": the real sandboxed g++ runner behind the compiler service
 //   - "judge0-double": the Judge0 provider talking HTTP to the Judge0 API test double (test/judge0-double.js),
 //     which executes with the same real local runner. It checks our Judge0 client, not a real Judge0 server.
+//   - "wandbox-double": the Wandbox provider talking HTTP to the Wandbox API test double (test/wandbox-double.js),
+//     with the provider's resource-limit prelude running inside each program. Not the real wandbox.org.
 // Cases 18-20 inject provider faults. Nothing here simulates program output.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,17 +14,21 @@ import { createCompilerService } from '../src/compiler/service.js';
 import { createJudge0Provider } from '../src/compiler/judge0.js';
 import { restrictForJobs } from '../src/runner/local.js';
 import { startJudge0Double } from './judge0-double.js';
+import { createWandboxProvider } from '../src/compiler/wandbox.js';
+import { startWandboxDouble } from './wandbox-double.js';
 import { runner } from './helpers.js';
 
 const fast = (ms) => new Promise((r) => setTimeout(r, Math.min(ms, 40)));
-let j0;
+let j0, wb;
 const services = {};
 before(async () => {
   j0 = await startJudge0Double({ runner: runner() });
   services.local = () => createCompilerService({ primary: runner(), recentReuseMs: 0 });
+  wb = await startWandboxDouble({ runner: runner() });
+  services['wandbox-double'] = () => createCompilerService({ primary: createWandboxProvider({ url: wb.url, sleepImpl: fast, timeLimitMs: 2000 }), recentReuseMs: 0 });
   services['judge0-double'] = () => createCompilerService({ primary: createJudge0Provider({ url: j0.url, pollStartMs: 20, pollMaxMs: 80, pollTimeoutMs: 8000, sleepImpl: fast, timeLimitMs: 2000 }), recentReuseMs: 0 });
 });
-after(() => j0.close());
+after(async () => { await j0.close(); await wb.close(); });
 
 const inc = '#include <iostream>\n#include <string>\nusing namespace std;\n';
 const CASES = [
@@ -46,7 +52,7 @@ const CASES = [
     [Array.from({ length: 200000 }, (_, i) => i).join(' ')], (r) => r.runs[0].stdout === '200000 19999900000'],
 ];
 
-for (const name of ['local', 'judge0-double']) {
+for (const name of ['local', 'judge0-double', 'wandbox-double']) {
   for (const [label, code, inputs, check] of CASES) {
     test(`[${name}] ${label}`, async () => {
       const r = await services[name]().runMany({ code, inputs });

@@ -351,6 +351,7 @@ details.reveal > summary { cursor: pointer; font-weight: 700; font-size: var(--t
 .dgm.readonly { grid-template-columns: minmax(0, 1fr); }
 
 /* Compiler service status */
+.cstatus-note { margin-left: 8px; font-weight: 400; color: var(--ink-3); }
 .cstatus { font-family: var(--sans, inherit); display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-xs, 12px); font-weight: 500; padding: 2px 9px 2px 7px; border-radius: 999px; border: 1px solid #D5DAE4; background: #F6F7FA; color: #4A5368; vertical-align: middle; white-space: nowrap; }
 .cstatus .cdot { width: 8px; height: 8px; border-radius: 50%; background: #9AA3B5; flex: none; }
 .cstatus.ok { border-color: #BFDCCF; background: var(--green-soft); color: #12523A; }
