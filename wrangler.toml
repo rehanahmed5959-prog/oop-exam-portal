@@ -15,7 +15,8 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "oop-exam-portal"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+# No database_id needed: `wrangler deploy` (v4) creates a D1 database with this name on the first
+# deploy, or reuses it if it already exists. You may add the id later, but it is optional.
 
 [vars]
 APP_NAME = "OOP Exam Prep"

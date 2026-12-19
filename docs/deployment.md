@@ -71,13 +71,7 @@ Workers cannot run a C++ compiler, and student code must never run inside a Work
    Hosted Judge0 (RapidAPI, judge0.com, sulu.sh) is **refused by default**. Its pricing pages could not be reached from the build environment, so no free plan could be confirmed. If you check the plan yourself and it is free, or you approve its cost, set `JUDGE0_COST_APPROVED=true`. Never enter billing details for this project without deciding that yourself.
 
    Each run sends one Judge0 submission per test case, and a submission is sent only after the first one compiles. A programming answer with 5 tests therefore uses up to 5 submissions. The health check costs one submission every `JUDGE0_HEALTH_INTERVAL_MIN` minutes (default 30).
-2. **Create the D1 database** and put its id in `wrangler.toml` (`database_id`):
-
-   ```bash
-   npx wrangler d1 create oop-exam-portal
-   ```
-
-   The schema is created and the question bank seeded automatically on the first request.
+2. **The D1 database** is created automatically: `wrangler.toml` names it (`oop-exam-portal`) without an id, and `wrangler deploy` (v4) creates it on the first deploy, then reuses it. The schema is created and the question bank seeded on the first request. If you prefer to create it yourself, run `npx wrangler d1 create oop-exam-portal` and add the printed `database_id` under `[[d1_databases]]`.
 3. **Configure** `[vars]` in `wrangler.toml`: `INSTRUCTOR_USERNAMES`, `JUDGE0_URL`.
 4. **Secrets.** Never put these in `wrangler.toml` or in frontend code:
 
