@@ -1,0 +1,1311 @@
+{
+ "questions": {
+  "PRG-OPO-01": {
+   "hash": "462e3b6b48fe0de2d2df9494534a6b5eeb3f44078acfffebf28590421d1265c3",
+   "validatedAt": "2026-12-19T04:39:22.113Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-ABS-01": {
+   "hash": "d11cfa9edf9f4d054d8ef67a0742f896567004ebd237c57782b76560ce6497ae",
+   "validatedAt": "2026-12-19T04:39:11.230Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-ABS-02": {
+   "hash": "2ff1e79b2277abed346aebb27ef20ec4db0881e424a5b760ab0c73e4ae318371",
+   "validatedAt": "2026-12-19T04:39:14.066Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-ABS-03": {
+   "hash": "8ca77fdb7447ecdfdb7595fe663be40a8db7ac23eb2b6954fb4d348165c42514",
+   "validatedAt": "2026-12-19T04:39:15.684Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-TPL-01": {
+   "hash": "f29bbba9cb3b340bab8a51c97d8e0eb77243e9bc8234ffbfbea6ecf7d0b035bd",
+   "validatedAt": "2026-12-19T04:39:16.948Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-TPL-02": {
+   "hash": "0fa474e23624d741c530909f7be25c9104568f0ed288de12479ed975a6fa852a",
+   "validatedAt": "2026-12-19T04:39:19.589Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-TPL-03": {
+   "hash": "4a42dee99e29a106994418ebcfdd3b4ff41ea65b9a90683e02c0d437931ed9ba",
+   "validatedAt": "2026-12-19T04:39:20.834Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-OPO-02": {
+   "hash": "da8bf448916661e4cdb3fbc6b0f2cde028c787608053b1e4b95df70a3a97b931",
+   "validatedAt": "2026-12-19T04:39:23.397Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-OPO-03": {
+   "hash": "0c5280cdb1ab8de3863fc8419656ae25ef1adf0adfe4fc58c55f9774985ba1eb",
+   "validatedAt": "2026-12-19T04:39:24.645Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-DMA-01": {
+   "hash": "b81d2a5c3433ccc3fd81b882c74b44d65323fcf3b08a2aead505336ad40905dd",
+   "validatedAt": "2026-12-19T04:39:27.403Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-DMA-02": {
+   "hash": "bd32337952ba226c46690fa9592fe7835b4d86a00e09b7071cb8e868035b119c",
+   "validatedAt": "2026-12-19T04:39:30.047Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-DMA-03": {
+   "hash": "4ff8282158495a8e0a25e8f10511b5f6c6a7946e34a709fe75a70a7e5b71c659",
+   "validatedAt": "2026-12-19T04:39:33.005Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-EXC-01": {
+   "hash": "e5cfd00e484382b83e938c6b97fcba794330069e86e4e52e60cd4d95e8ea9ebd",
+   "validatedAt": "2026-12-19T04:39:34.305Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-EXC-02": {
+   "hash": "65ffa9b422fb31d72e8cf94013f5521df975895c9290b8ecd0809940ccd853c8",
+   "validatedAt": "2026-12-19T04:39:35.610Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-EXC-03": {
+   "hash": "0ef9facdb668e7132311f7fb61a8e4b485544eeec694117c289f5b557812009d",
+   "validatedAt": "2026-12-19T04:39:36.877Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-ENC-01": {
+   "hash": "a9612f00b334b8adebea2684ff23666fbe63fdb5f8b48dd03b6efac05e6e9bbb",
+   "validatedAt": "2026-12-19T04:39:38.106Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-ENC-02": {
+   "hash": "47a951840c5d90a87e69d5125f2a2887cbfb1d8129360e45af1e95eb8ec19ae6",
+   "validatedAt": "2026-12-19T04:39:39.353Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-FOV-01": {
+   "hash": "bac22964288d1133c1224e39fcd1b0e1c64e8c440149ad87e769e3d0c2878573",
+   "validatedAt": "2026-12-19T04:39:40.699Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-FOV-02": {
+   "hash": "c3db448f376d9beb0fdaebef9f2c1ea6b80bafb45a65a025ec6a47f922012ad0",
+   "validatedAt": "2026-12-19T04:39:41.966Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-OVR-01": {
+   "hash": "b4308bfd333a1bce87ee36b9f861013195cbebb4e00520ec68ca9eed57b6c687",
+   "validatedAt": "2026-12-19T04:39:44.549Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-OVR-02": {
+   "hash": "57e4d2fee05c4ba053e3e941cdf77a5ea3b3a9ebfc0236a754438590dc183b8c",
+   "validatedAt": "2026-12-19T04:39:47.321Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-HID-01": {
+   "hash": "4ac4b63eba75f71a6040d0069483d9429ac0857586adaf6283a3f95a0e08296f",
+   "validatedAt": "2026-12-19T04:39:48.190Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-MIX-01": {
+   "hash": "51df4e5eb9496e16fe48253df8fe71869b13dc3ca7fb65fc052b475b0f79c004",
+   "validatedAt": "2026-12-19T04:39:50.124Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-MIX-02": {
+   "hash": "23d736e2061d9b7eae50b66516190d8ea58e3fb0adb6f5c360e5dd195c34f3c4",
+   "validatedAt": "2026-12-19T04:39:53.297Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "MCQ-ABS-01": {
+   "hash": "a14030053274ee906c115947370e927c6739449eec908fd15e2de7315f2cf7c4",
+   "validatedAt": "2026-12-19T04:39:53.300Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-ABS-02": {
+   "hash": "c8f64b90cbcf7135c99916c379c7bfba2da1f1569813550a7dc090f014b73867",
+   "validatedAt": "2026-12-19T04:39:53.302Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-TPL-01": {
+   "hash": "f2eee63cca414de3dad7582c1d825b377108b6b3a4286c4d2a745a77b5989309",
+   "validatedAt": "2026-12-19T04:39:53.304Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-TPL-02": {
+   "hash": "e0265e5bcb10d4c9d3e66392b85956564819b87b210bcda73ab512da97431784",
+   "validatedAt": "2026-12-19T04:39:53.306Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-OPO-01": {
+   "hash": "883ca087cb5cd88b3d9c7db4e1925eb68398691ded5c6d9874944feb6f2e8a85",
+   "validatedAt": "2026-12-19T04:39:53.308Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-OPO-02": {
+   "hash": "02245713a466440e471610e6923cc868daabcf1e7f19c2160ab9f6d649c52b7f",
+   "validatedAt": "2026-12-19T04:39:53.310Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-OPO-03": {
+   "hash": "a555f9d3f7953542e5270478bca50bb9c3ba55ebd085f6aa13761aa1e3ac9f46",
+   "validatedAt": "2026-12-19T04:39:53.312Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-DMA-01": {
+   "hash": "f24929f56ac0ce044c0f5954acb39867a72e018757212f8bc4a8ca6c302652dc",
+   "validatedAt": "2026-12-19T04:39:53.314Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-DMA-02": {
+   "hash": "007f17f0fbbe08bdb6ffa34b2ace8c83f70a7606518a1bb0d85258956ea91e4f",
+   "validatedAt": "2026-12-19T04:39:53.316Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-DMA-03": {
+   "hash": "2abaa3ddbbb7301eea573d738ad569aaf5e8bedb405f959208be2e5db5b32354",
+   "validatedAt": "2026-12-19T04:39:53.318Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-DMA-04": {
+   "hash": "c95e96cccfc24dcc985a620cc0a54ea8f6e2aa2c89ab887a2d2816e6df78bd0a",
+   "validatedAt": "2026-12-19T04:39:53.320Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-EXC-01": {
+   "hash": "f4a13f2a0772e717be252a197c74da08ed705dedba89f807cf75fd8dcd3f2abb",
+   "validatedAt": "2026-12-19T04:39:53.321Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-EXC-02": {
+   "hash": "ccd9fed950641cca103a481538524d2a925732516422872f33a04c7c58013822",
+   "validatedAt": "2026-12-19T04:39:53.323Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-EXC-03": {
+   "hash": "33ddec43d0831b1c99a4b25a27eceaf36e8fa9482cf0da07fd9affe1a3ca25aa",
+   "validatedAt": "2026-12-19T04:39:53.325Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-ENC-01": {
+   "hash": "4e9f78ab7e36c4ebcb66945bc8097ea2d7ead5cb5183adb3c0955f0be1a7ed55",
+   "validatedAt": "2026-12-19T04:39:53.327Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-ENC-02": {
+   "hash": "2315f411da6eb3da96b37fb951bdbd1c765041997cee2567f0556f345eae4186",
+   "validatedAt": "2026-12-19T04:39:53.329Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-FOV-01": {
+   "hash": "1068bf31d41ec34c9176556abdbec09f950de896fea3795ca96504b40470763d",
+   "validatedAt": "2026-12-19T04:39:53.330Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-FOV-02": {
+   "hash": "adc811d171b9409d489dd078e39f80254c125ee94320354fc8662095d289717f",
+   "validatedAt": "2026-12-19T04:39:53.332Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-OVR-01": {
+   "hash": "65cab416818b5db61e79bb9f65694075bd65180d1394b41b03e754cd1e65bdfb",
+   "validatedAt": "2026-12-19T04:39:53.334Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-OVR-02": {
+   "hash": "b8d25fc8f0dbb940adca3a386dd5454807b7b71eb9d343fb29d8aa8f9696da4d",
+   "validatedAt": "2026-12-19T04:39:53.336Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-OVR-03": {
+   "hash": "8fe19016e0c28241a74ea4b249a7fc6dc1147f6c2a2d3f5ad8fd1b0379e93ef1",
+   "validatedAt": "2026-12-19T04:39:53.338Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-HID-01": {
+   "hash": "d7d2b8e6f35901047f962720110e224531a9eb03178a5e33988671712e7e80fd",
+   "validatedAt": "2026-12-19T04:39:53.340Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-HID-02": {
+   "hash": "9f3cdc24ab7e08c35c0673437b8d85c9600e997f1055bddeba00f5f27b72f36f",
+   "validatedAt": "2026-12-19T04:39:53.342Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-UML-01": {
+   "hash": "3c8c8615ed43ed3cfffa76b439941b78b5b728d6136c2654d4de22c4f3fe4add",
+   "validatedAt": "2026-12-19T04:39:53.343Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-UML-02": {
+   "hash": "6f10bd826c05c5636d97feccaac33e69a4b0fa2793be8ee775f49546cd86806d",
+   "validatedAt": "2026-12-19T04:39:53.345Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-UML-03": {
+   "hash": "29cd8dfba117d6b779f3e1bac0dbaadef2783cac269ff7152e8fa9eb1df9612a",
+   "validatedAt": "2026-12-19T04:39:53.347Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-UML-04": {
+   "hash": "4bfbb858c6e914d102825eceb9016e695704a6084eeafb399be5a33512eb3914",
+   "validatedAt": "2026-12-19T04:39:53.349Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-UML-05": {
+   "hash": "feff56cc957a616fceb0a3cc23af501b324d98fc2dcd4334c1f27ffd15e61c65",
+   "validatedAt": "2026-12-19T04:39:53.351Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-UC-01": {
+   "hash": "9e7477aa0acd7d03abe1f45e9dfcb1ceb0a4763d851c1655e2cb33cf1cc26121",
+   "validatedAt": "2026-12-19T04:39:53.352Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-UC-02": {
+   "hash": "eb207d53839feb43fbf836b7fade39b2894962db5ffe31008f17febfcc16c8dc",
+   "validatedAt": "2026-12-19T04:39:53.354Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-FUR-01": {
+   "hash": "1719e668bbef06e5caacf1712f1b586b977b0c4d2727e0ac894142e13db5b147",
+   "validatedAt": "2026-12-19T04:39:53.356Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-FUR-02": {
+   "hash": "76432480807fe5527885af05b22cad256d5c23f289796873c1ac23221b63538b",
+   "validatedAt": "2026-12-19T04:39:53.358Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-FUR-03": {
+   "hash": "ef1a2fe44e9e1fef6923e324f177a5dd50e77fb409b0ade7566520209422a591",
+   "validatedAt": "2026-12-19T04:39:53.359Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-FUR-04": {
+   "hash": "5b36b38e2185dd1bdc1e4c3fe9a92264d47a6c49471b94bcd1b12997370e0455",
+   "validatedAt": "2026-12-19T04:39:53.361Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "SHT-ABS-01": {
+   "hash": "1108503fcd2af39273a18f516abee4b7d29a7becc362219d1c5056e1b5fd8559",
+   "validatedAt": "2026-12-19T04:39:53.364Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "model-answer-self-check",
+    "key-points-discriminate"
+   ]
+  },
+  "SHT-TPL-01": {
+   "hash": "6cfd97b9948c03795857192fe692ac9cebc234cfba365c89e9d2ae11e5ae1571",
+   "validatedAt": "2026-12-19T04:39:53.366Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "model-answer-self-check",
+    "key-points-discriminate"
+   ]
+  },
+  "SHT-DMA-01": {
+   "hash": "2a20e1762e34e4520721388e37ab5b72acd0da8594e929a083ffbc29b53dad74",
+   "validatedAt": "2026-12-19T04:39:53.368Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "model-answer-self-check",
+    "key-points-discriminate"
+   ]
+  },
+  "SHT-DMA-02": {
+   "hash": "a1961dbf98d553241680d5d49d116234e7c4ea60dd159ce25d16249932e1395f",
+   "validatedAt": "2026-12-19T04:39:53.370Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "model-answer-self-check",
+    "key-points-discriminate"
+   ]
+  },
+  "SHT-EXC-01": {
+   "hash": "f94c51151646cbfa842bc03f8b6c78eae64b08e681973e9eba0aa97798a9a940",
+   "validatedAt": "2026-12-19T04:39:53.371Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "model-answer-self-check",
+    "key-points-discriminate"
+   ]
+  },
+  "SHT-ENC-01": {
+   "hash": "ad3644929c2005287d9df42eacd706733b0c38b23743ff9fd6ac69bfb30fdaff",
+   "validatedAt": "2026-12-19T04:39:53.373Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "model-answer-self-check",
+    "key-points-discriminate"
+   ]
+  },
+  "SHT-POLY-01": {
+   "hash": "00fb9f86a2ed7701f6fe5ca0227ded135c7104458b14d75021ef1fe90b182a23",
+   "validatedAt": "2026-12-19T04:39:53.375Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "model-answer-self-check",
+    "key-points-discriminate"
+   ]
+  },
+  "SHT-OVR-01": {
+   "hash": "a6f4660b76016263781d0b67f7dd198fd4617c63fa665d08dbfacdd453a03027",
+   "validatedAt": "2026-12-19T04:39:53.377Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "model-answer-self-check",
+    "key-points-discriminate"
+   ]
+  },
+  "SHT-OPO-01": {
+   "hash": "bc164b28f2dcc9cae193fafe47a20fda44aa9ff6db95fcfae11ea56535f7c8f9",
+   "validatedAt": "2026-12-19T04:39:53.379Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "model-answer-self-check",
+    "key-points-discriminate"
+   ]
+  },
+  "SHT-UML-01": {
+   "hash": "ef3dbda219819a2be2edd8e7a703f2d4ebb2b83c32205d5b1fce3d07ef74bab6",
+   "validatedAt": "2026-12-19T04:39:53.380Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "model-answer-self-check",
+    "key-points-discriminate"
+   ]
+  },
+  "SHT-UC-01": {
+   "hash": "947b805414b740f08181ebb02209484000f3dcdbf41d115b72ada1ef5ce47e92",
+   "validatedAt": "2026-12-19T04:39:53.382Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "model-answer-self-check",
+    "key-points-discriminate"
+   ]
+  },
+  "SHT-FUR-01": {
+   "hash": "95205f7f5fc68949bbb82962050d846708393e9249aa9abe3841c2f133823b45",
+   "validatedAt": "2026-12-19T04:39:53.384Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "model-answer-self-check",
+    "key-points-discriminate"
+   ]
+  },
+  "SHT-FUR-02": {
+   "hash": "5eba76951c4593a1fbe4ccf098617a5208c1d16064acff9da1f33b0caa103df1",
+   "validatedAt": "2026-12-19T04:39:53.386Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "model-answer-self-check",
+    "key-points-discriminate"
+   ]
+  },
+  "OUT-OVR-01": {
+   "hash": "9c85c7ebf2e41d8145cb5aa71bc84203fae40cf3ff46ea26b5c4fbfe14d068dd",
+   "validatedAt": "2026-12-19T04:39:53.784Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "output-verified"
+   ]
+  },
+  "OUT-OVR-02": {
+   "hash": "8fa13ec89b54eece74858a6f64d1b73e6f24e495051d679cdf63f6189f325cdd",
+   "validatedAt": "2026-12-19T04:39:54.215Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "output-verified"
+   ]
+  },
+  "OUT-HID-01": {
+   "hash": "bd4f5c07c5a6f601f8e2e71c200bf6a125fc10991312e2bf1fbeae6b074f4fe7",
+   "validatedAt": "2026-12-19T04:39:54.626Z",
+   "warnings": [
+    "Similar to OUT-MIX-02 (0.62)"
+   ],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "output-verified"
+   ]
+  },
+  "OUT-FOV-01": {
+   "hash": "6591bd47aebeb4ddaa6d4ebee0240d15084e04949ed78cc7d9b06c129b3b3d4c",
+   "validatedAt": "2026-12-19T04:39:55.022Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "output-verified"
+   ]
+  },
+  "OUT-TPL-01": {
+   "hash": "941fd4618038c28f025e5e36f9f89b80019ffb7d9cccce7c1f14409bd89b7036",
+   "validatedAt": "2026-12-19T04:39:55.429Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "output-verified"
+   ]
+  },
+  "OUT-TPL-02": {
+   "hash": "6e1ab52dff6775f3ad15abe43b49b0a34068d6bd32dc835266784d22497ab05f",
+   "validatedAt": "2026-12-19T04:39:55.837Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "output-verified"
+   ]
+  },
+  "OUT-OPO-01": {
+   "hash": "2fb48d5759996fee9c26aad4360fe806619180b6580d8478680c8f9b5d952b49",
+   "validatedAt": "2026-12-19T04:39:56.233Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "output-verified"
+   ]
+  },
+  "OUT-OPO-02": {
+   "hash": "a2ec111265c02c5f42339476175c363ddb6e67fca890b6dff03119cee2f81347",
+   "validatedAt": "2026-12-19T04:39:56.647Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "output-verified"
+   ]
+  },
+  "OUT-DMA-01": {
+   "hash": "68491969e8801c9cb4cd447092ba193257824b75459669a0d2662a8f57e20e61",
+   "validatedAt": "2026-12-19T04:39:57.058Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "output-verified"
+   ]
+  },
+  "OUT-DMA-02": {
+   "hash": "3ac91a683bc2ac728d0518deb4cbbc2f49e6807036da9dfb6470e59f24b4f7dc",
+   "validatedAt": "2026-12-19T04:39:57.492Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "output-verified"
+   ]
+  },
+  "OUT-DMA-03": {
+   "hash": "a1191b7d9c6cb29db02ebac7494e6030db14fcefcb860f5d2151d64e274a4e1a",
+   "validatedAt": "2026-12-19T04:39:57.890Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "output-verified"
+   ]
+  },
+  "OUT-EXC-01": {
+   "hash": "f8084623063ff6f7930f7ee225c5173a01cdaaa442e9bddecfead1fc3364ed10",
+   "validatedAt": "2026-12-19T04:39:58.325Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "output-verified"
+   ]
+  },
+  "OUT-EXC-02": {
+   "hash": "be992c8ef0ec2dae8fdf93af3907a2fc82d11f2f4f583fa1a98b24115a29409f",
+   "validatedAt": "2026-12-19T04:39:58.725Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "output-verified"
+   ]
+  },
+  "OUT-ABS-01": {
+   "hash": "380aec72c14bd6d58d06ba1e4251a24fde67d0fe29cf32685a960b5db76de933",
+   "validatedAt": "2026-12-19T04:39:59.135Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "output-verified"
+   ]
+  },
+  "OUT-ENC-01": {
+   "hash": "d826d3f757841b4f05b1fc18b4ae1136dc100000e98189ca9972f1f2f71debb6",
+   "validatedAt": "2026-12-19T04:39:59.546Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "output-verified"
+   ]
+  },
+  "OUT-MIX-01": {
+   "hash": "4eaf2382131b4a4e7d9f207ed6a58ca41da4bd5ce6e2afca2bdaa86865b0130d",
+   "validatedAt": "2026-12-19T04:39:59.967Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "output-verified"
+   ]
+  },
+  "FUR-SET-01": {
+   "hash": "43d00ed24984de38a3e2b389fb3a3fa2430e32cea319a4a9ece1d51ab2a6c2fa",
+   "validatedAt": "2026-12-19T04:39:59.969Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "FUR-SET-02": {
+   "hash": "c103d6f3920f1ba3585d58b22fbc9e5d19bdc0bae34c7d6cae3b7edb23ad2d48",
+   "validatedAt": "2026-12-19T04:39:59.971Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "FUR-SET-03": {
+   "hash": "cbf06f4b558eee5a9bf1e7a806343ff72928e68d945b49ce8f53e094a30d5d96",
+   "validatedAt": "2026-12-19T04:39:59.972Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "FUR-SET-04": {
+   "hash": "db799701d3895b39346fdac69e465e4f6cccec58e355ca21168f26065a8b2c81",
+   "validatedAt": "2026-12-19T04:39:59.974Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "DGM-CLS-01": {
+   "hash": "1083aafa67da6da36058c42ffbdc97e81ce58a1740cc9bd83f6c583a9b253868",
+   "validatedAt": "2026-12-19T04:39:59.977Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "model-diagram-self-check",
+    "criteria-discriminate"
+   ]
+  },
+  "DGM-CLS-02": {
+   "hash": "a31c1440b2133528d4b9a97f473b0a8d960ac5308b2915ee09e564229b9881dc",
+   "validatedAt": "2026-12-19T04:39:59.979Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "model-diagram-self-check",
+    "criteria-discriminate"
+   ]
+  },
+  "DGM-CLS-03": {
+   "hash": "26c6e9217929c1ee25469dfd4b23a8c718ce2b4f600b50cb40b8aa59d84774c1",
+   "validatedAt": "2026-12-19T04:39:59.980Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "model-diagram-self-check",
+    "criteria-discriminate"
+   ]
+  },
+  "DGM-UC-01": {
+   "hash": "dc9bc97ce89947d009be0c3080776d25de05dac00aeadb4e2779d24dea7ee154",
+   "validatedAt": "2026-12-19T04:39:59.983Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "model-diagram-self-check",
+    "criteria-discriminate"
+   ]
+  },
+  "DGM-UC-02": {
+   "hash": "6c0197ec929bbedecf5bb8f8c3892ef100ffcdba5ac9b740c638f4f18955da81",
+   "validatedAt": "2026-12-19T04:39:59.985Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "model-diagram-self-check",
+    "criteria-discriminate"
+   ]
+  },
+  "DGM-UC-03": {
+   "hash": "f9f2f94f106bfdcb730089bfa0827bbe82fe97bd0f8be1573a277df114bf266c",
+   "validatedAt": "2026-12-19T04:39:59.986Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "model-diagram-self-check",
+    "criteria-discriminate"
+   ]
+  },
+  "MCQ-DGM-01": {
+   "hash": "28e3cdaa3091e36fedc688fa416e1b01cb3535d4985d50efb2da957efe48fa85",
+   "validatedAt": "2026-12-19T04:39:59.988Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "SHT-DGM-01": {
+   "hash": "807a058a42610f2bb9d5f83e5e72b5d81ae58aa7228d7f73dc5fb9e5b64b131c",
+   "validatedAt": "2026-12-19T04:39:59.990Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "model-answer-self-check",
+    "key-points-discriminate"
+   ]
+  },
+  "PRG-ENC-03": {
+   "hash": "1169a6acddc69eee0c689f3f96cdd60730a332fae71c97eecba323f637f32613",
+   "validatedAt": "2026-12-19T04:40:01.208Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-TPL-04": {
+   "hash": "2f9310c694cbb96d464ce613e1590d8c6183ab23ead2c4919adb5f5b48873e8a",
+   "validatedAt": "2026-12-19T04:40:04.206Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-ABS-04": {
+   "hash": "aaa22619f4b21b543c77f21e2a6dde92d3c8647852a6179ff89badff2c213da6",
+   "validatedAt": "2026-12-19T04:40:07.246Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-MIX-03": {
+   "hash": "0b5645f0ebc343782ee6b28656a76ec5b3bceb64a785bf8101d3330515776d1a",
+   "validatedAt": "2026-12-19T04:40:10.764Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-FOV-03": {
+   "hash": "029c7520274d65f74816f68c6e45fa2b52437c2cc85440f583b8f8a245164c41",
+   "validatedAt": "2026-12-19T04:40:11.799Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "PRG-TPL-05": {
+   "hash": "ea08269582e24959618688dff722d510110feb801461cf6ce452c60f9f58eba3",
+   "validatedAt": "2026-12-19T04:40:13.992Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "marks-sum",
+    "reference-compiles",
+    "reference-full-marks",
+    "sample-consistent",
+    "tests-discriminate"
+   ]
+  },
+  "MCQ-ENC-03": {
+   "hash": "83b01338852aa1c8fcd59f220b6099a7c58cead3963e691d96120307d17e7daa",
+   "validatedAt": "2026-12-19T04:40:13.994Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "MCQ-POLY-01": {
+   "hash": "9429c648eca142b0bca0b09cc1556fa3000da0b304f9282730e45bcc7dfcfb05",
+   "validatedAt": "2026-12-19T04:40:13.996Z",
+   "warnings": [],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate"
+   ]
+  },
+  "OUT-MIX-02": {
+   "hash": "91ce183be256a08fb3190f7156e31b60eabb360fab8e8c2ba506d94b1c4abda8",
+   "validatedAt": "2026-12-19T04:40:14.423Z",
+   "warnings": [
+    "Similar to OUT-HID-01 (0.62)"
+   ],
+   "checks": [
+    "syllabus-topics",
+    "out-of-syllabus",
+    "duplicate",
+    "output-verified"
+   ]
+  }
+ },
+ "generatedAt": "2026-12-19T04:40:14.423Z",
+ "validator": "scripts/validate-bank.js with the local g++ runner (real compilation and execution)"
+}

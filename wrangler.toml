@@ -1,0 +1,33 @@
+# Cloudflare Workers deployment (API + static frontend + D1 database).
+# Workers cannot run g++: code execution uses Judge0 (set JUDGE0_URL and, for RapidAPI, the JUDGE0_API_KEY secret).
+# See docs/deployment.md for the step-by-step guide and free-tier limits.
+name = "oop-exam-portal"
+main = "server/src/worker.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "web/dist"
+binding = "ASSETS"
+not_found_handling = "none"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "oop-exam-portal"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+APP_NAME = "OOP Exam Prep"
+SECURE_COOKIES = "true"
+INSTRUCTOR_USERNAMES = ""
+RUN_TIME_LIMIT_MS = "3000"
+RUN_MEMORY_LIMIT_MB = "256"
+RUNNER_CONCURRENCY = "2"
+# JUDGE0_URL = "https://judge0-ce.p.rapidapi.com"
+# JUDGE0_RAPIDAPI_HOST = "judge0-ce.p.rapidapi.com"
+
+# Secrets (never in this file): set with `npx wrangler secret put NAME`
+#   ANTHROPIC_API_KEY   optional, enables AI generation, AI feedback and AI marking of written answers
+#   JUDGE0_API_KEY      RapidAPI key for hosted Judge0 CE
+#   JUDGE0_AUTH_TOKEN   X-Auth-Token for a self-hosted Judge0 with authentication

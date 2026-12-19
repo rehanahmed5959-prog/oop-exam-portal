@@ -1,0 +1,16 @@
+{
+  "name": "@oop/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/node.js",
+    "start": "node src/node.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "validate-bank": "node scripts/validate-bank.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.3"
+  }
+}
