@@ -6,21 +6,21 @@ import { useApi, useApp, Loading, ErrorNotice, Empty, KIND_NAMES, DIFF_NAMES, fm
 export default function Practice() {
   const { meta } = useApp();
   const { query } = useRoute();
-  const [f, setF] = useState({ area: query.area || '', topic: query.topic || '', category: query.category || '', difficulty: query.difficulty || '', kind: query.kind || '' });
-  const qs = new URLSearchParams(Object.entries({ topic: f.topic, category: f.category, difficulty: f.difficulty, kind: f.kind }).filter(([, v]) => v)).toString();
+  const [f, setF] = useState({ track: query.track === 'theory' ? 'theory' : 'lab', topic: query.topic || '', category: query.category || '', difficulty: query.difficulty || '', kind: query.kind || '' });
+  const qs = new URLSearchParams(Object.entries({ track: f.track, topic: f.topic, category: f.category, difficulty: f.difficulty, kind: f.kind }).filter(([, v]) => v)).toString();
   const { data, error, loading, reload } = useApi(`/questions${qs ? `?${qs}` : ''}`);
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState(null);
 
-  const topicArea = useMemo(() => Object.fromEntries(meta.topics.map((t) => [t.id, t.area])), [meta]);
-  const topicName = useMemo(() => Object.fromEntries(meta.topics.map((t) => [t.id, t.name])), [meta]);
-  const topics = meta.topics.filter((t) => !f.area || t.area === f.area);
-  const kinds = meta.kinds.filter((k) => !f.area || (f.area === 'programming' ? k === 'programming' : k !== 'programming'));
-  const list = (data?.questions || []).filter((q) => !f.area || (f.area === 'programming') === (q.kind === 'programming'));
+  const topicName = useMemo(() => Object.fromEntries(meta.topics.map((t) => [t.id, t.label])), [meta]);
+  const topics = meta.topics.filter((t) => t.track === f.track);
+  const kinds = meta.kinds.filter((k) => meta.kindTrack[k] === f.track);
+  const categories = meta.categories.filter((c) => c.tracks.includes(f.track));
+  const list = (data?.questions || []).filter((q) => q.track === f.track);
 
   const set = (k, v) => {
     const next = { ...f, [k]: v };
-    if (k === 'area') { if (next.topic && v && topicArea[next.topic] !== v) next.topic = ''; if (next.kind && v && !(v === 'programming' ? next.kind === 'programming' : next.kind !== 'programming')) next.kind = ''; }
+    if (k === 'track') { next.topic = ''; next.kind = ''; if (next.category && !meta.categories.find((c) => c.id === next.category)?.tracks.includes(v)) next.category = ''; }
     setF(next);
     const p = new URLSearchParams(Object.entries(next).filter(([, x]) => x)).toString();
     history.replaceState(null, '', `/practice${p ? `?${p}` : ''}`);
@@ -29,14 +29,8 @@ export default function Practice() {
   const start = async () => {
     setStarting(true); setStartError(null);
     try {
-      const pool = list.filter((q) => q.attempts === 0);
-      // The server chooses (unattempted first, then lowest score). With an area filter but no type, pick from the visible list.
-      if (f.area && !f.kind && !f.topic) {
-        const pick = (pool.length ? pool : list)[Math.floor(Math.random() * (pool.length ? pool : list).length)];
-        if (!pick) throw new Error('No questions match these filters.');
-        navigate(`/practice/${pick.id}`); return;
-      }
-      const r = await api('/practice/next', { method: 'POST', body: { topic: f.topic || undefined, category: f.category || undefined, difficulty: f.difficulty || undefined, kind: f.kind || (f.area === 'programming' ? 'programming' : undefined) } });
+      // The server chooses within this exam's syllabus: unattempted first, then lowest score.
+      const r = await api('/practice/next', { method: 'POST', body: { track: f.track, topic: f.topic || undefined, category: f.category || undefined, difficulty: f.difficulty || undefined, kind: f.kind || undefined } });
       navigate(`/practice/${r.question.id}`);
     } catch (e) { setStartError(e); setStarting(false); }
   };
@@ -46,23 +40,24 @@ export default function Practice() {
       <div className="page-head">
         <div>
           <h1>Topic practice</h1>
-          <p>Choose a topic, question category and difficulty. You get unattempted questions first, then the ones you scored lowest on. Solutions stay hidden until you have tried and ask to see them.</p>
+          <p>Choose the exam you are preparing for, then a {f.track === 'lab' ? 'lab' : 'theory unit'}, category and difficulty. You get unattempted questions first, then the ones you scored lowest on. Solutions stay hidden until you have tried and ask to see them.</p>
         </div>
       </div>
 
       <div className="sheet">
         <div className="row" style={{ marginBottom: 14 }}>
-          <div className="seg" role="group" aria-label="Area">
-            {[['', 'All'], ['programming', 'Programming'], ['theory', 'Theory and diagrams']].map(([v, l]) => (
-              <button key={v} type="button" aria-pressed={f.area === v} onClick={() => set('area', v)}>{l}</button>
+          <div className="seg" role="group" aria-label="Exam">
+            {meta.tracks.map((t) => (
+              <button key={t.id} type="button" aria-pressed={f.track === t.id} onClick={() => set('track', t.id)}>{t.name}</button>
             ))}
           </div>
+          <span className="xs muted">{meta.tracks.find((t) => t.id === f.track)?.summary}</span>
         </div>
         <div className="filters">
-          <label className="field">Topic
-            <select value={f.topic} onChange={(e) => set('topic', e.target.value)}><option value="">Any topic</option>{topics.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+          <label className="field">{f.track === 'lab' ? 'Lab' : 'Theory unit'}
+            <select value={f.topic} onChange={(e) => set('topic', e.target.value)}><option value="">{f.track === 'lab' ? 'Any lab' : 'Any unit'}</option>{topics.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</select></label>
           <label className="field">Category
-            <select value={f.category} onChange={(e) => set('category', e.target.value)}><option value="">Any category</option>{meta.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+            <select value={f.category} onChange={(e) => set('category', e.target.value)}><option value="">Any category</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
           <label className="field">Difficulty
             <select value={f.difficulty} onChange={(e) => set('difficulty', e.target.value)}><option value="">Any difficulty</option>{meta.difficulties.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
           <label className="field">Question type

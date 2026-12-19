@@ -29,31 +29,35 @@ const outputQ = {
 async function setup(responses) {
   const client = fakeClient(responses);
   const ctx = await makeApp();
-  const ai = createAi({ ANTHROPIC_API_KEY: 'test-not-real' }, { runner: runner(), client, log: () => {} });
+  const ai = createAi({ ANTHROPIC_API_KEY: 'test-not-real', AI_PAID_API_APPROVED: 'true' }, { runner: runner(), client, log: () => {} });
   const existing = CURATED;
   return { ...ctx, ai, client, existing };
 }
 
-test('AI is disabled without a server-side key', () => {
-  const ai = createAi({});
-  assert.equal(ai.enabled, false);
-  assert.match(ai.reason, /ANTHROPIC_API_KEY/);
+test('zero-cost policy: the paid AI stays off without explicit approval, even with a key', () => {
+  const noApproval = createAi({ ANTHROPIC_API_KEY: 'test-not-real' });
+  assert.equal(noApproval.enabled, false);
+  assert.match(noApproval.reason, /AI_PAID_API_APPROVED/);
+  const noKey = createAi({ AI_PAID_API_APPROVED: 'true' });
+  assert.equal(noKey.enabled, false);
+  assert.match(noKey.reason, /ANTHROPIC_API_KEY/);
 });
 
 test('requests use structured output, adaptive thinking and the server-side refusal fallback', async () => {
   const s = await setup([outputQ]);
-  await s.ai.generate({ topic: 'dynamic-memory', kind: 'output', difficulty: 'easy', marks: 4, bank: s.bank, existing: s.existing });
+  await s.ai.generate({ topic: 'memory-templates', kind: 'output', difficulty: 'easy', marks: 4, bank: s.bank, existing: s.existing });
   const p = s.client.calls[0];
   assert.equal(p.thinking.type, 'adaptive');
   assert.equal(p.output_config.format.type, 'json_schema');
   assert.deepEqual(p.betas, ['server-side-fallback-2026-07-01']);
   assert.equal(p.fallbacks, 'default');
-  assert.match(p.system, /ONLY allowed content/);
+  assert.match(p.system, /Theory exam syllabus/);
+  assert.doesNotMatch(p.system, /Lab 0\d/, 'a theory prompt does not describe the lab syllabus');
 });
 
 test('a valid generated question passes the real validator and enters the bank', async () => {
   const s = await setup([outputQ]);
-  const out = await s.ai.generate({ topic: 'dynamic-memory', kind: 'output', difficulty: 'easy', marks: 4, bank: s.bank, existing: s.existing });
+  const out = await s.ai.generate({ topic: 'memory-templates', kind: 'output', difficulty: 'easy', marks: 4, bank: s.bank, existing: s.existing });
   assert.equal(out.accepted, true, out.validation.errors.join('\n'));
   assert.equal(out.report.length, 12, 'all 12 pipeline steps are logged');
   const row = await s.bank.row(out.question.id);
@@ -66,7 +70,7 @@ test('a valid generated question passes the real validator and enters the bank',
 test('a wrong answer key is caught by real execution, retried once with the errors, then rejected', async () => {
   const bad = { ...outputQ, expectedOutput: 'on 40\noff 40\non 60\noff 60' };
   const s = await setup([bad, bad]);
-  const out = await s.ai.generate({ topic: 'dynamic-memory', kind: 'output', difficulty: 'easy', marks: 4, bank: s.bank, existing: s.existing });
+  const out = await s.ai.generate({ topic: 'memory-templates', kind: 'output', difficulty: 'easy', marks: 4, bank: s.bank, existing: s.existing });
   assert.equal(out.accepted, false);
   assert.equal(s.client.calls.length, 2, 'one repair round');
   assert.match(s.client.calls[1].messages[0].content, /REJECTED by the automatic validator/);
@@ -77,14 +81,14 @@ test('a wrong answer key is caught by real execution, retried once with the erro
 test('the repair round can fix a rejected question', async () => {
   const bad = { ...outputQ, expectedOutput: 'wrong' };
   const s = await setup([bad, outputQ]);
-  const out = await s.ai.generate({ topic: 'dynamic-memory', kind: 'output', difficulty: 'easy', marks: 4, bank: s.bank, existing: s.existing });
+  const out = await s.ai.generate({ topic: 'memory-templates', kind: 'output', difficulty: 'easy', marks: 4, bank: s.bank, existing: s.existing });
   assert.equal(out.accepted, true);
 });
 
 test('off-syllabus content in generated code is rejected', async () => {
   const stl = { ...outputQ, code: '#include <iostream>\n#include <vector>\nint main(){ std::vector<int> v{1,2}; std::cout << v.size() << std::endl; }\n', expectedOutput: '2' };
   const s = await setup([stl, stl]);
-  const out = await s.ai.generate({ topic: 'templates', kind: 'output', difficulty: 'easy', marks: 2, bank: s.bank, existing: s.existing });
+  const out = await s.ai.generate({ topic: 'memory-templates', kind: 'output', difficulty: 'easy', marks: 2, bank: s.bank, existing: s.existing });
   assert.equal(out.accepted, false);
   assert.match(out.validation.errors.join(' '), /STL|syllabus/i);
 });
@@ -92,8 +96,8 @@ test('off-syllabus content in generated code is rejected', async () => {
 test('off-syllabus topics and invalid combinations are refused before any model call', async () => {
   const s = await setup([]);
   await assert.rejects(s.ai.generate({ topic: 'smart-pointers', kind: 'mcq', difficulty: 'easy', bank: s.bank, existing: s.existing }), /syllabus/);
-  await assert.rejects(s.ai.generate({ topic: 'use-case', kind: 'programming', difficulty: 'easy', bank: s.bank, existing: s.existing }), /programming topic/);
-  await assert.rejects(s.ai.generate({ topic: 'templates', kind: 'diagram', difficulty: 'easy', bank: s.bank, existing: s.existing }), /supports/);
+  await assert.rejects(s.ai.generate({ topic: 'use-case', kind: 'programming', difficulty: 'easy', bank: s.bank, existing: s.existing }), /lab topic/);
+  await assert.rejects(s.ai.generate({ topic: 'memory-templates', kind: 'diagram', difficulty: 'easy', bank: s.bank, existing: s.existing }), /supports/);
   assert.equal(s.client.calls.length, 0);
 });
 
@@ -119,9 +123,9 @@ test('a generated MCQ with a complete answer key is accepted; an incomplete one 
 
 test('a refusal is reported as an error, not stored', async () => {
   const s = await setup([{ stop_reason: 'refusal' }]);
-  await assert.rejects(s.ai.generate({ topic: 'templates', kind: 'output', difficulty: 'easy', bank: s.bank, existing: s.existing }), /declined/);
+  await assert.rejects(s.ai.generate({ topic: 'memory-templates', kind: 'output', difficulty: 'easy', bank: s.bank, existing: s.existing }), /declined/);
   const s2 = await setup([{ stop_reason: 'max_tokens' }]);
-  await assert.rejects(s2.ai.generate({ topic: 'templates', kind: 'output', difficulty: 'easy', bank: s2.bank, existing: s2.existing }), /cut off/);
+  await assert.rejects(s2.ai.generate({ topic: 'memory-templates', kind: 'output', difficulty: 'easy', bank: s2.bank, existing: s2.existing }), /cut off/);
 });
 
 test('feedback never sends the reference solution to the model and treats student code as data', async () => {

@@ -29,8 +29,8 @@ require('fs').mkdirSync(SP + '/shots', { recursive: true });
   await step('practice list', async () => {
     await page.getByRole('link', { name: 'Topic practice' }).click();
     await page.getByRole('heading', { name: 'Matching questions' }).waitFor();
-    await page.getByRole('combobox', { name: 'Topic', exact: true }).selectOption('templates');
-    await page.getByRole('combobox', { name: 'Question type', exact: true }).selectOption('programming');
+    await page.getByRole('button', { name: 'Lab exam', exact: false }).first().click();
+    await page.getByRole('combobox', { name: 'Lab', exact: true }).selectOption('lab09');
     await page.waitForTimeout(500);
     await shot('03-practice');
   });
@@ -62,7 +62,7 @@ require('fs').mkdirSync(SP + '/shots', { recursive: true });
     await page.getByRole('heading', { name: 'Reference solution' }).waitFor();
   });
   await step('mcq practice', async () => {
-    await page.goto(BASE + '/practice?kind=mcq');
+    await page.goto(BASE + '/practice?track=theory&kind=mcq');
     await page.getByRole('button', { name: 'Start a question' }).click();
     await page.locator('.option').first().click();
     await page.getByRole('button', { name: 'Submit for marking' }).click();
@@ -93,6 +93,10 @@ require('fs').mkdirSync(SP + '/shots', { recursive: true });
     await page.locator('#result').waitFor();
     await shot('09-furps');
   });
+  await step('compiler status badge', async () => {
+    await page.goto(BASE + '/ide');
+    await page.locator('.cstatus.ok', { hasText: 'Compiler available' }).waitFor();
+  });
   await step('ide', async () => {
     await page.goto(BASE + '/ide');
     await page.getByRole('button', { name: 'Compile and run' }).click();
@@ -100,7 +104,7 @@ require('fs').mkdirSync(SP + '/shots', { recursive: true });
     await shot('10-ide');
   });
   await step('start exam', async () => {
-    await page.goto(BASE + '/exams');
+    await page.goto(BASE + '/exams?track=theory');
     await page.getByLabel('Duration (minutes)').fill('30');
     await page.getByRole('button', { name: 'Start exam' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Start the exam' }).click();
@@ -134,7 +138,7 @@ require('fs').mkdirSync(SP + '/shots', { recursive: true });
   });
   await step('mistakes', async () => { await page.goto(BASE + '/mistakes'); await page.getByRole('button', { name: 'Retry' }).first().or(page.getByRole('link', { name: 'Retry' }).first()).waitFor(); await shot('14-mistakes'); });
   await step('history + attempt', async () => { await page.goto(BASE + '/history'); await page.locator('table.data a').first().click(); await page.getByText('Your answer').first().waitFor(); });
-  await step('dashboard filled', async () => { await page.goto(BASE + '/'); await page.getByRole('heading', { name: 'Topic mastery' }).waitFor(); await shot('15-dashboard'); });
+  await step('dashboard filled', async () => { await page.goto(BASE + '/'); await page.getByRole('heading', { name: 'Lab mastery' }).waitFor(); await page.getByRole('heading', { name: 'Theory exam readiness' }).waitFor(); await shot('15-dashboard'); });
   await step('mobile layout', async () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(BASE + '/');
@@ -158,6 +162,20 @@ require('fs').mkdirSync(SP + '/shots', { recursive: true });
     await page.getByRole('button', { name: 'PRG-ABS-01' }).click();
     await page.getByRole('heading', { name: 'Validation' }).waitFor();
     await shot('18-bank');
+  });
+  await step('instructor template generation', async () => {
+    await page.goto(BASE + '/bank');
+    await page.getByRole('heading', { name: 'Generate from a template' }).waitFor();
+    await page.getByRole('button', { name: 'Build and validate' }).click();
+    await page.locator('.notice.ok', { hasText: 'Accepted and added to the bank' }).waitFor({ timeout: 60000 });
+    await shot('19-template');
+  });
+  await step('instructor compiler service', async () => {
+    await page.getByRole('link', { name: 'Compiler service' }).click();
+    await page.getByRole('heading', { name: 'Compiler service', level: 1 }).waitFor();
+    await page.getByRole('button', { name: 'Run a health check now' }).click();
+    await page.locator('.cstatus.ok').first().waitFor();
+    await shot('20-compiler-admin');
   });
   console.log('CONSOLE ERRORS:', JSON.stringify(errors, null, 1));
   await browser.close();

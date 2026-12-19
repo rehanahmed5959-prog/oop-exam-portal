@@ -9,10 +9,10 @@ export function runner() {
   return sharedRunner;
 }
 
-export async function makeApp({ ai = { enabled: false, reason: 'test' }, instructors = ['teacher'], withRunner = true } = {}) {
+export async function makeApp({ ai = { enabled: false, reason: 'test' }, instructors = ['teacher'], withRunner = true, runner: customRunner = null } = {}) {
   const db = createNodeDb(':memory:');
   await db.migrate();
-  const ctx = createApp({ db, runner: withRunner ? runner() : null, ai, config: { instructors, trustProxy: true }, log: () => {} });
+  const ctx = createApp({ db, runner: customRunner || (withRunner ? runner() : null), ai, config: { instructors, trustProxy: true }, log: () => {} });
   await ctx.bank.seedIfNeeded();
   return { ...ctx, db };
 }

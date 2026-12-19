@@ -14,6 +14,7 @@ function statusMessage(run) {
     case 'nonzero_exit': return `Program exited with code ${run.exitCode}.`;
     case 'output_limit': return 'Output limit exceeded (64 KB): possible infinite loop printing output.';
     case 'memory_error': return 'Memory error detected while running.';
+    case 'memory_limit': return run.stderr || 'Memory limit exceeded.';
     default: return null;
   }
 }

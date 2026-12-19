@@ -48,23 +48,24 @@ function Detail({ id, onClose, onChanged }) {
 
 function Generate({ onDone }) {
   const { meta } = useApp();
-  const [f, setF] = useState({ topic: 'templates', kind: 'programming', difficulty: 'intermediate', marks: 10 });
+  const [f, setF] = useState({ topic: 'lab09', kind: 'programming', difficulty: 'intermediate', marks: 10 });
   const [busy, setBusy] = useState(false);
   const [out, setOut] = useState(null);
   const [err, setErr] = useState(null);
-  const topics = meta.topics.filter((t) => (f.kind === 'furps' ? t.id === 'furps' || t.id === 'furps-plus' : f.kind === 'programming' ? t.area === 'programming' : t.id !== 'furps' && t.id !== 'furps-plus'));
+  const topicsFor = (kind) => meta.topics.filter((t) => t.track === meta.kindTrack[kind] && (kind === 'furps' ? t.id === 'furps' : t.id !== 'furps'));
+  const topics = topicsFor(f.kind);
   const run = async () => {
     setBusy(true); setErr(null); setOut(null);
     try { const r = await api('/admin/generate', { method: 'POST', body: { ...f, marks: Number(f.marks) } }); setOut(r); onDone(); } catch (e) { setErr(e); } finally { setBusy(false); }
   };
-  if (!meta.features.ai) return <div className="notice info">AI question generation is turned off on this server: {meta.features.aiReason || 'no API key configured'}. The curated bank still works without it. See docs/deployment.md to enable it.</div>;
+  if (!meta.features.ai) return <div className="notice info">AI question generation is off: {meta.features.aiReason || 'no API key configured'} Practice, exams, marking and template generation all work without it.</div>;
   return (
     <section className="sheet" aria-labelledby="gen-h">
       <h2 id="gen-h" className="section-title">Generate a question with AI</h2>
       <p className="small muted">The model ({meta.features.aiModel}) writes an original scenario, rubric, reference solution and tests. The validator then compiles and runs the solution, checks the marking scheme and rejects anything off-syllabus, ambiguous or duplicated. Only questions that pass are added to practice and exams.</p>
       <div className="filters" style={{ gridTemplateColumns: 'repeat(4, minmax(0,1fr)) auto' }}>
-        <label className="field">Type<select value={f.kind} onChange={(e) => { const kind = e.target.value; const t = meta.topics.find((x) => (kind === 'furps' ? x.id === 'furps' : kind === 'programming' ? x.area === 'programming' : x.id !== 'furps' && x.id !== 'furps-plus')); setF({ ...f, kind, topic: t.id }); }}>{GEN_KINDS.map((k) => <option key={k} value={k}>{KIND_NAMES[k]}</option>)}</select></label>
-        <label className="field">Topic<select value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })}>{topics.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+        <label className="field">Type<select value={f.kind} onChange={(e) => { const kind = e.target.value; setF({ ...f, kind, topic: topicsFor(kind)[0].id }); }}>{GEN_KINDS.map((k) => <option key={k} value={k}>{KIND_NAMES[k]}</option>)}</select></label>
+        <label className="field">Topic<select value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })}>{topics.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</select></label>
         <label className="field">Difficulty<select value={f.difficulty} onChange={(e) => setF({ ...f, difficulty: e.target.value })}>{meta.difficulties.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
         <label className="field">Marks<input type="number" min={1} max={30} value={f.marks} onChange={(e) => setF({ ...f, marks: e.target.value })} /></label>
         <div className="field"><button className="btn" onClick={run} disabled={busy}>{busy ? 'Generating…' : 'Generate'}</button></div>
@@ -82,6 +83,45 @@ function Generate({ onDone }) {
   );
 }
 
+function TemplateGenerate({ onDone }) {
+  const { meta } = useApp();
+  const fams = useApi('/admin/templates');
+  const [f, setF] = useState({ kind: 'output', topic: '', seed: '' });
+  const [busy, setBusy] = useState(false);
+  const [out, setOut] = useState(null);
+  const [err, setErr] = useState(null);
+  const list = fams.data?.families?.[f.kind] || [];
+  const label = (id) => meta.topics.find((t) => t.id === id)?.label || id;
+  const run = async () => {
+    setBusy(true); setErr(null); setOut(null);
+    try {
+      const r = await api('/admin/generate-template', { method: 'POST', body: { kind: f.kind, topic: f.topic || list[0]?.topics[0], ...(f.seed !== '' ? { seed: Number(f.seed) } : {}) } });
+      setOut(r); onDone();
+    } catch (e) { setErr(e); } finally { setBusy(false); }
+  };
+  return (
+    <section className="sheet" aria-labelledby="tgen-h">
+      <h2 id="tgen-h" className="section-title">Generate from a template</h2>
+      <p className="small muted">Free and always available: a hand-written C++ template is varied by a seed, the program is compiled and run to obtain the real output, and the result goes through the same validation as every curated question. No AI service is used.</p>
+      <div className="filters" style={{ gridTemplateColumns: 'repeat(3, minmax(0,1fr)) auto' }}>
+        <label className="field">Type<select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value, topic: '' })}><option value="output">{KIND_NAMES.output} (theory)</option><option value="programming">{KIND_NAMES.programming} (lab)</option></select></label>
+        <label className="field">Topic<select value={f.topic || list[0]?.topics[0] || ''} onChange={(e) => setF({ ...f, topic: e.target.value })}>{list.map((x) => <option key={x.family} value={x.topics[0]}>{label(x.topics[0])}</option>)}</select></label>
+        <label className="field">Seed (optional)<input type="number" min={0} max={16777215} value={f.seed} placeholder="random" onChange={(e) => setF({ ...f, seed: e.target.value })} /></label>
+        <div className="field"><button className="btn" onClick={run} disabled={busy || !list.length}>{busy ? 'Building…' : 'Build and validate'}</button></div>
+      </div>
+      {busy && <Loading label="Compiling the template, running it and validating the question…" />}
+      {err && <div className="notice error">{err.message}</div>}
+      {out && (
+        <div className="stack">
+          <p className={`notice ${out.accepted ? 'ok' : 'error'}`}>{out.accepted ? `Accepted and added to the bank as ${out.questionId} (seed ${out.template.seed}).` : `Rejected (${out.questionId}): stored as rejected, never shown to students. Try another seed.`}</p>
+          <ul className="small">{out.checks.map((c) => <li key={c.name}>{c.ok ? 'Passed' : 'Failed'}: <b>{c.name}</b>{c.detail ? ` — ${c.detail}` : ''}</li>)}</ul>
+          {out.errors?.length > 0 && <ul className="small" style={{ color: 'var(--red)' }}>{out.errors.map((e, i) => <li key={i}>{e}</li>)}</ul>}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function Bank() {
   const [status, setStatus] = useState('validated');
   const [kind, setKind] = useState('');
@@ -92,10 +132,11 @@ export default function Bank() {
   return (
     <>
       <div className="page-head">
-        <div><h1>Question bank</h1><p>Curated and AI-generated questions with their validation status. Students only ever see validated questions.</p></div>
+        <div><h1>Question bank</h1><p>Curated, template-built and AI-generated questions with their validation status. Students only ever see validated questions.</p></div>
         <div className="small muted">{Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(' · ')}</div>
       </div>
       <div className="stack">
+        <TemplateGenerate onDone={() => { reload(); jobs.reload(); }} />
         <Generate onDone={() => { reload(); jobs.reload(); }} />
         {selected && <Detail id={selected} onClose={() => setSelected(null)} onChanged={reload} />}
         <section className="sheet" aria-labelledby="list-h">

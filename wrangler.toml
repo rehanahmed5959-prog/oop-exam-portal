@@ -1,5 +1,5 @@
 # Cloudflare Workers deployment (API + static frontend + D1 database).
-# Workers cannot run g++: code execution uses Judge0 (set JUDGE0_URL and, for RapidAPI, the JUDGE0_API_KEY secret).
+# Workers cannot run g++ (and must never run student code): code execution uses a Judge0 server you run (JUDGE0_URL).
 # See docs/deployment.md for the step-by-step guide and free-tier limits.
 name = "oop-exam-portal"
 main = "server/src/worker.js"
@@ -24,10 +24,14 @@ INSTRUCTOR_USERNAMES = ""
 RUN_TIME_LIMIT_MS = "3000"
 RUN_MEMORY_LIMIT_MB = "256"
 RUNNER_CONCURRENCY = "2"
-# JUDGE0_URL = "https://judge0-ce.p.rapidapi.com"
+# JUDGE0_URL = "https://judge0.your-server.example"
+# Hosted Judge0 (RapidAPI, judge0.com, sulu.sh) is refused unless you have checked its price and set:
+# JUDGE0_COST_APPROVED = "true"
 # JUDGE0_RAPIDAPI_HOST = "judge0-ce.p.rapidapi.com"
+# The Claude API is paid; AI features stay off unless you approve the cost and set:
+# AI_PAID_API_APPROVED = "true"
 
 # Secrets (never in this file): set with `npx wrangler secret put NAME`
-#   ANTHROPIC_API_KEY   optional, enables AI generation, AI feedback and AI marking of written answers
-#   JUDGE0_API_KEY      RapidAPI key for hosted Judge0 CE
-#   JUDGE0_AUTH_TOKEN   X-Auth-Token for a self-hosted Judge0 with authentication
+#   JUDGE0_AUTH_TOKEN   X-Auth-Token for your self-hosted Judge0
+#   JUDGE0_API_KEY      RapidAPI key (hosted Judge0, only with JUDGE0_COST_APPROVED)
+#   ANTHROPIC_API_KEY   Claude API key (paid; only used with AI_PAID_API_APPROVED)

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { navigate, Link } from '../router.jsx';
-import { useApi, useApp, Loading, ErrorNotice, EvaluationView, useConfirm, fmtScore, fmtDate } from '../components/common.jsx';
+import { useApi, useApp, Loading, ErrorNotice, EvaluationView, useConfirm, fmtScore, fmtDate, RunErrorNotice } from '../components/common.jsx';
 import { QuestionMeta, QuestionStatement, AnswerInput, CodeWorkspace, SolutionView, emptyAnswer, isAnswered } from '../components/Question.jsx';
 
 export default function QuestionPage({ id }) {
@@ -111,7 +111,7 @@ export default function QuestionPage({ id }) {
     <>
       {dialog}
       {header}
-      {actionError && <div className="notice error" role="alert" style={{ marginBottom: 12 }}>{actionError.message}</div>}
+      {actionError && <div style={{ marginBottom: 12 }}><RunErrorNotice error={actionError} /></div>}
       {q.kind === 'programming' ? (
         <div className="workspace">
           <div className="sheet statement"><QuestionStatement q={q} /></div>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api.js';
-import { CodeEditor, KIND_NAMES, DIFF_NAMES, fmtScore } from './common.jsx';
+import { CodeEditor, KIND_NAMES, DIFF_NAMES, fmtScore, useCompilerStatus, CompilerBadge, RunErrorNotice } from './common.jsx';
 import DiagramEditor from './DiagramEditor.jsx';
 
 export function QuestionMeta({ q, marks, exam = false }) {
@@ -179,13 +179,14 @@ export function CodeWorkspace({ q, code, onChange, disabled, extraActions }) {
   const [run, setRun] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [cstatus, refreshStatus] = useCompilerStatus();
   const doRun = async () => {
     setBusy(true); setError(null);
     try {
       const inputs = mode === 'samples' ? samples.map((s) => s.input || '') : [stdin];
       const r = await api('/run', { method: 'POST', body: { code, inputs } });
       setRun({ ...r, cases: mode === 'samples' ? samples.map((s, i) => ({ label: `Sample ${i + 1}`, expected: s.expected })) : [{ label: 'Custom input' }] });
-    } catch (e) { setError(e); } finally { setBusy(false); }
+    } catch (e) { setError(e); if (e.data?.infrastructure) refreshStatus(); } finally { setBusy(false); }
   };
   return (
     <div className="stack" style={{ gap: 12 }}>
@@ -197,12 +198,14 @@ export function CodeWorkspace({ q, code, onChange, disabled, extraActions }) {
         </div>
         <button type="button" className="btn secondary" onClick={doRun} disabled={busy || disabled || !code.trim()}>{busy ? 'Compiling…' : 'Compile and run'}</button>
         {extraActions}
+        <span className="spacer" />
+        <CompilerBadge status={cstatus} compact />
       </div>
       {mode === 'custom' && (
         <label className="field"><span>Standard input (stdin)</span>
           <textarea className="mono" rows={3} value={stdin} onChange={(e) => setStdin(e.target.value)} spellCheck={false} /></label>
       )}
-      {error && <div className="notice error" role="alert">{error.message}</div>}
+      <RunErrorNotice error={error} onRetry={doRun} />
       {busy && <div className="loading"><span className="spinner" aria-hidden="true" />Compiling with g++ and running…</div>}
       {!busy && run && <RunResult result={run} cases={run.cases} />}
     </div>

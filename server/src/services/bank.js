@@ -2,7 +2,7 @@
 import { CURATED } from '../bank/index.js';
 import { contentHash } from '../bank/hash.js';
 import { validateQuestion } from '../bank/validator.js';
-import { topicById, FURPS_CATEGORIES } from '../syllabus.js';
+import { topicById, FURPS_CATEGORIES, KIND_TRACK } from '../syllabus.js';
 import manifest from '../bank/validation-manifest.json' with { type: 'json' };
 
 const now = () => new Date().toISOString();
@@ -97,9 +97,10 @@ export function createBankService(db, { runner, log = () => {} } = {}) {
     },
     async row(id) { return parse(await db.get('SELECT * FROM questions WHERE id = ?', [id])); },
     /** Validated questions matching filters (metadata only). */
-    async list({ topic, kind, kinds, difficulty, category, status = 'validated', origin } = {}) {
+    async list({ track, topic, kind, kinds, difficulty, category, status = 'validated', origin } = {}) {
       const where = [], params = [];
       if (status !== 'any') { where.push('status = ?'); params.push(status); }
+      if (track) { const tk = Object.keys(KIND_TRACK).filter((k) => KIND_TRACK[k] === track); where.push(`kind IN (${tk.map(() => '?').join(',')})`); params.push(...tk); }
       if (kind) { where.push('kind = ?'); params.push(kind); }
       if (kinds?.length) { where.push(`kind IN (${kinds.map(() => '?').join(',')})`); params.push(...kinds); }
       if (difficulty) { where.push('difficulty = ?'); params.push(difficulty); }
@@ -107,7 +108,7 @@ export function createBankService(db, { runner, log = () => {} } = {}) {
       if (origin) { where.push('origin = ?'); params.push(origin); }
       const rows = await db.all(`SELECT id, version, kind, category, difficulty, topics, title, marks, status, origin, created_at, updated_at, validation
         FROM questions ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY id`, params);
-      return rows.map((r) => ({ ...r, topics: JSON.parse(r.topics), validation: undefined, validationOk: r.validation ? JSON.parse(r.validation).ok : null }))
+      return rows.map((r) => ({ ...r, track: KIND_TRACK[r.kind], topics: JSON.parse(r.topics), validation: undefined, validationOk: r.validation ? JSON.parse(r.validation).ok : null }))
         .filter((r) => !topic || r.topics.includes(topic));
     },
     async counts() {
@@ -126,7 +127,7 @@ export function createBankService(db, { runner, log = () => {} } = {}) {
 export function publicView(q) {
   const base = {
     id: q.id, version: q.version, kind: q.kind, category: q.category, difficulty: q.difficulty, marks: q.marks, title: q.title,
-    topics: q.topics, topicNames: q.topics.map((t) => topicById[t]?.name || t), origin: q.origin || 'curated',
+    track: KIND_TRACK[q.kind], topics: q.topics, topicNames: q.topics.map((t) => topicById[t]?.name || t), origin: q.origin || 'curated',
   };
   switch (q.kind) {
     case 'programming': {

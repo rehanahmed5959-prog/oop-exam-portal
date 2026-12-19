@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
-import { useApp, CodeEditor, useConfirm, fmtDate } from '../components/common.jsx';
+import { useApp, CodeEditor, useConfirm, fmtDate, useCompilerStatus, CompilerBadge, RunErrorNotice } from '../components/common.jsx';
 import { RunResult } from '../components/Question.jsx';
 
 const TEMPLATE = `#include <iostream>
@@ -42,6 +42,7 @@ export default function IDE() {
   const [note, setNote] = useState('');
   const [confirm, dialog] = useConfirm();
   const f = meta.features;
+  const [cstatus, refreshStatus] = useCompilerStatus();
 
   useEffect(() => {
     api('/code/ide').then((r) => { setCode(r.code ?? TEMPLATE); setSavedAt(r.updated_at); }).catch(() => setCode(TEMPLATE));
@@ -53,7 +54,7 @@ export default function IDE() {
     try {
       const r = await api('/run', { method: 'POST', body: { code, inputs: cases.map((c) => c.stdin), memoryCheck } });
       setResult({ ...r, cases: cases.map((c, i) => ({ label: `Test case ${i + 1}`, expected: c.expected.trim() ? c.expected : null })) });
-    } catch (e) { setError(e); } finally { setBusy(false); }
+    } catch (e) { setError(e); if (e.data?.infrastructure) refreshStatus(); } finally { setBusy(false); }
   };
   const save = async () => {
     try { const r = await api('/code/ide', { method: 'PUT', body: { code } }); setSavedAt(r.updated_at); setNote('Saved.'); } catch (e) { setError(e); }
@@ -68,7 +69,7 @@ export default function IDE() {
       {dialog}
       <div className="page-head">
         <div>
-          <h1>C++ editor</h1>
+          <h1>C++ editor {f.runner && <CompilerBadge status={cstatus} />}</h1>
           <p>Code is compiled with g++ ({'-std=c++17'}) on the server and run once per test case, inside a sandbox{f.runnerLimits ? ` limited to ${f.runnerLimits.timeLimitMs / 1000} s and ${f.runnerLimits.memoryLimitMb} MB per run` : ''}. Press Ctrl+Enter to run.</p>
         </div>
       </div>
@@ -104,7 +105,7 @@ export default function IDE() {
             </div>
           </section>
           <section aria-label="Output" aria-live="polite">
-            {error && <div className="notice error" role="alert">{error.message}</div>}
+            <RunErrorNotice error={error} onRetry={run} />
             {busy && <div className="loading"><span className="spinner" aria-hidden="true" />Compiling and running {cases.length} test case{cases.length === 1 ? '' : 's'}{memoryCheck ? ' with the memory checker' : ''}…</div>}
             {!busy && result && (<>
               <div className="runstat"><span>Compiled in {result.compile.timeMs} ms</span>{result.memoryCheck && <span>Memory checker on</span>}</div>

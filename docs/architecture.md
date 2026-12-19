@@ -35,7 +35,11 @@ Everything that differs between hosts is passed into `createApp` as an adapter (
 | `bank/validator.js` | The validation gate every question must pass before use (see below). |
 | `bank/index.js`, `services/bank.js` | Seeds the bank into the database, keeps content hashes in `validation-manifest.json`, re-validates changed questions, and stores AI-generated questions with their status. |
 | `runner/local.js`, `runner/runwrap.c` | Compiles with `g++ -std=c++17 -Wall -Wextra` and runs inside a small C launcher (details below). |
-| `runner/judge0.js` | The same interface over the Judge0 REST API. |
+| `compiler/service.js` | Compiler service layer over one primary provider and an optional verified fallback: error classification, duplicate protection, circuit breaker, health status, metrics. See `compiler-service.md`. |
+| `compiler/judge0.js` | Judge0 provider: asynchronous submit and poll, safe-retry rules, status mapping. Same `runMany()` interface as the local runner. |
+| `compiler/errors.js` | `InfraError` (infrastructure failures, kept apart from student errors) and the student-facing messages. |
+| `generator/templates.js` | Zero-cost question templates; outputs come from real execution, and results pass the validation gate. |
+| `syllabus.js` | The two tracks (lab, theory), their topics, categories per track, and the out-of-syllabus rules. |
 | `runner/queue.js` | Concurrency limit for compile/run jobs. |
 | `eval/programming.js` | Marks programming answers: compilation, sample and hidden tests, rubric checks on the source, memory check. |
 | `eval/code.js` | Strips comments and string literals before rubric checks, so a keyword in a comment does not earn marks. |
@@ -48,7 +52,7 @@ Everything that differs between hosts is passed into `createApp` as an adapter (
 
 ## Data model (`db/schema.js`)
 
-`users`, `sessions`, `questions` (JSON content, version, status `validated | rejected | retired`, validation report, source), `attempts` (one row per graded answer, practice or exam, with score, result JSON, time taken, `solution_revealed`), `exams` (config, question list with marks, answers, flags, visited, `ends_at`, status `in_progress | grading | submitted`, result), `code_drafts` (editor autosave slots), `gen_jobs` (AI pipeline logs).
+`users`, `sessions`, `questions` (JSON content, version, status `validated | pending | rejected | retired`, origin `curated | ai | template`, validation report, source), `attempts` (one row per graded answer, practice or exam, with score, result JSON, time taken, `solution_revealed`), `exams` (config, question list with marks, answers, flags, visited, `ends_at`, status `in_progress | grading | submitted`, result), `code_drafts` (editor autosave slots), `generation_jobs` (AI pipeline and template logs), `infra_events` (every compiler failure, with the exam and question it affected and when it was resolved by re-marking).
 
 ## Compiler sandbox (local runner)
 
@@ -79,9 +83,9 @@ A question reaches practice or exams only when every check passes:
 
 The curated bank is validated at build time (`npm run validate-bank`), and the result is pinned in `validation-manifest.json` by content hash. Questions whose hash changed are re-validated in the background at start-up. AI-generated questions go through the same gate. A failing question is stored as `rejected` with its report and is never served.
 
-## AI pipeline (`ai/claude.js`, optional)
+## AI pipeline (`ai/claude.js`, optional, paid)
 
-Enabled only when `ANTHROPIC_API_KEY` is set on the server. It uses structured JSON output with adaptive thinking.
+Paid, so off by default: enabled only when `AI_PAID_API_APPROVED=true` **and** `ANTHROPIC_API_KEY` are set on the server (see `cost-audit.md`). It uses structured JSON output with adaptive thinking. Without it, the template generator (`generator/templates.js`) provides new validated questions at no cost.
 
 Generation runs the 12 logged steps:
 

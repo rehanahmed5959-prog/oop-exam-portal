@@ -6,8 +6,8 @@ const C = '2026-12-19';
 export default [
   // -------------------------------------------------------- FUNCTION OVERLOADING
   {
-    id: 'PRG-FOV-01', version: 1, kind: 'programming', category: 'code-writing', difficulty: 'easy',
-    topics: ['function-overloading'], marks: 10, createdAt: C, origin: 'curated',
+    id: 'PRG-FOV-01', version: 1, kind: 'programming', category: 'application', difficulty: 'easy',
+    topics: ['lab06'], marks: 10, createdAt: C, origin: 'curated',
     title: 'Courier Rate Calculator',
     sources: ['Function Overloading lecture – same name, different parameter lists', 'Lab 10/11 overloading exercises (pattern: one operation, several input forms)'],
     scenario: 'A courier company prices parcels in three ways: by weight, by weight plus delivery zone, or by box size (volumetric weight) when the customer does not know the weight. The developers want one function name, cost, for all three.',
@@ -27,9 +27,9 @@ export default [
       test('large', '2\nV 100 50 50\nW 10.4\n', 'Volumetric: Rs. 2700.00\nStandard: Rs. 720.00', 2, true, 'Large box and fractional weight'),
     ],
     rubric: [
-      { id: 'overloads', criterion: 'Three overloaded functions named cost', marks: 2, concept: 'function-overloading', check: { type: 'count', pattern: R`double\s+cost\s*\(\s*(double|int)`, min: 3 }, feedbackFail: 'Overloading means the SAME name with different parameter lists: double cost(double), double cost(double, int), double cost(int, int, int).' },
-      { id: 'reuse', criterion: 'The other versions reuse cost(double)', marks: 1, concept: 'function-overloading', check: { type: 'count', pattern: R`return\s+cost\s*\(`, min: 2 }, feedbackFail: 'Avoid repeating the formula: return cost(kg) + 100 * zone;' },
-      { id: 'no-rename', criterion: 'No differently named variants', marks: 1, concept: 'function-overloading', check: { type: 'not', check: { type: 'regex', pattern: R`\bcost(_?\w+|\d)\s*\(` } }, feedbackFail: 'Do not invent costZone/cost2 – the compiler chooses the right cost() from the arguments.' },
+      { id: 'overloads', criterion: 'Three overloaded functions named cost', marks: 2, concept: 'lab06', check: { type: 'count', pattern: R`double\s+cost\s*\(\s*(double|int)`, min: 3 }, feedbackFail: 'Overloading means the SAME name with different parameter lists: double cost(double), double cost(double, int), double cost(int, int, int).' },
+      { id: 'reuse', criterion: 'The other versions reuse cost(double)', marks: 1, concept: 'lab06', check: { type: 'count', pattern: R`return\s+cost\s*\(`, min: 2 }, feedbackFail: 'Avoid repeating the formula: return cost(kg) + 100 * zone;' },
+      { id: 'no-rename', criterion: 'No differently named variants', marks: 1, concept: 'lab06', check: { type: 'not', check: { type: 'regex', pattern: R`\bcost(_?\w+|\d)\s*\(` } }, feedbackFail: 'Do not invent costZone/cost2 – the compiler chooses the right cost() from the arguments.' },
     ],
     starterCode: R`#include <iostream>
 #include <iomanip>
@@ -64,7 +64,7 @@ int main() {
   },
   {
     id: 'PRG-FOV-02', version: 1, kind: 'programming', category: 'scenario', difficulty: 'intermediate',
-    topics: ['function-overloading', 'encapsulation'], marks: 10, createdAt: C, origin: 'curated',
+    topics: ['lab06', 'lab02'], marks: 10, createdAt: C, origin: 'curated',
     title: 'Workout Timer',
     sources: ['Function Overloading lecture – overloaded constructors and member functions', 'Lab 08 constructor overloading (pattern)'],
     scenario: 'A gym app tracks workout time. A timer can be started empty, from a number of seconds, or from minutes and seconds, and time can be added in the same three forms — including adding another timer\'s time.',
@@ -84,9 +84,9 @@ int main() {
       test('long', '1 3725\n1\nM 40 0\n', 'Start 62:05\nNow 102:05', 2, true, 'Seconds constructor, more than 99 minutes'),
     ],
     rubric: [
-      { id: 'ctors', criterion: 'Three overloaded constructors', marks: 1.5, concept: 'function-overloading', check: { type: 'count', pattern: R`\bTimer\s*\(\s*(int\s+\w+\s*(,\s*int\s+\w+\s*)?)?\)\s*(:|\{)`, min: 3 }, feedbackFail: 'Provide Timer(), Timer(int) and Timer(int, int).' },
-      { id: 'adds', criterion: 'Three overloads of add, one taking const Timer&', marks: 1.5, concept: 'function-overloading', check: { type: 'all', checks: [{ type: 'count', pattern: R`void\s+add\s*\(`, min: 3 }, { type: 'regex', pattern: R`add\s*\(\s*const\s+Timer\s*&` }] }, feedbackFail: 'add(int), add(int, int) and add(const Timer&) – pass objects by const reference.' },
-      { id: 'private', criterion: 'totalSeconds is private', marks: 1, concept: 'encapsulation', check: { type: 'not', check: { type: 'regex', pattern: R`public\s*:\s*int\s+\w+\s*;` } }, feedbackFail: 'Keep the stored time private.' },
+      { id: 'ctors', criterion: 'Three overloaded constructors', marks: 1.5, concept: 'lab06', check: { type: 'count', pattern: R`\bTimer\s*\(\s*(int\s+\w+\s*(,\s*int\s+\w+\s*)?)?\)\s*(:|\{)`, min: 3 }, feedbackFail: 'Provide Timer(), Timer(int) and Timer(int, int).' },
+      { id: 'adds', criterion: 'Three overloads of add, one taking const Timer&', marks: 1.5, concept: 'lab06', check: { type: 'all', checks: [{ type: 'count', pattern: R`void\s+add\s*\(`, min: 3 }, { type: 'regex', pattern: R`add\s*\(\s*const\s+Timer\s*&` }] }, feedbackFail: 'add(int), add(int, int) and add(const Timer&) – pass objects by const reference.' },
+      { id: 'private', criterion: 'totalSeconds is private', marks: 1, concept: 'lab02', check: { type: 'not', check: { type: 'regex', pattern: R`public\s*:\s*int\s+\w+\s*;` } }, feedbackFail: 'Keep the stored time private.' },
     ],
     starterCode: R`#include <iostream>
 #include <iomanip>
@@ -139,7 +139,7 @@ int main() {
   // ----------------------------------------------------------------- OVERRIDING
   {
     id: 'PRG-OVR-01', version: 1, kind: 'programming', category: 'scenario', difficulty: 'intermediate',
-    topics: ['overriding', 'dynamic-memory'], marks: 14, createdAt: C, origin: 'curated',
+    topics: ['lab07', 'lab09'], marks: 14, createdAt: C, origin: 'curated',
     title: 'University Notification Centre',
     sources: ['Lab 10 – virtual functions and base-class pointers (pattern)', 'Lab 11 – overriding and virtual destructors', 'Polymorphism lecture – array of base pointers'],
     scenario: 'The university portal sends announcements by e-mail, SMS and push notification. All notifications are kept in one array of base-class pointers, and the correct sending behaviour must be chosen at run time. Each channel is billed differently.',
@@ -160,11 +160,11 @@ int main() {
       test('push-only', '1\nP x Hello there\n', 'Push to x: Hello there\nTotal cost: 0 unit(s)\nReleased Push', 2, true, 'Single push notification'),
     ],
     rubric: [
-      { id: 'virtual', criterion: 'send() is virtual in the base class', marks: 1.5, concept: 'overriding', check: { type: 'regex', pattern: R`virtual\s+void\s+send\s*\(\s*\)\s*const` }, feedbackFail: 'Without virtual, list[i]->send() always calls Notification::send().' },
-      { id: 'override', criterion: 'Every derived class overrides send() with override', marks: 1.5, concept: 'overriding', check: { type: 'count', pattern: R`send\s*\(\s*\)\s*const\s*override`, min: 3 }, feedbackFail: 'Write void send() const override in each derived class so the compiler checks the signature.' },
-      { id: 'vdtor', criterion: 'Virtual destructor in the base class', marks: 1.5, concept: 'overriding', check: { type: 'regex', pattern: R`virtual\s+~\s*Notification\s*\(` }, feedbackFail: 'delete list[i] through a base pointer only runs the derived destructor if ~Notification() is virtual.' },
-      { id: 'array', criterion: 'Dynamic array of base-class pointers', marks: 1, concept: 'dynamic-memory', check: { type: 'regex', pattern: R`new\s+Notification\s*\*\s*\[` }, feedbackFail: 'Notification** list = new Notification*[n];' },
-      { id: 'memory', criterion: 'No leaks (AddressSanitizer)', marks: 1.5, concept: 'dynamic-memory', check: { type: 'memory' }, feedbackFail: 'Delete every object, then delete[] the pointer array.' },
+      { id: 'virtual', criterion: 'send() is virtual in the base class', marks: 1.5, concept: 'lab06', check: { type: 'regex', pattern: R`virtual\s+void\s+send\s*\(\s*\)\s*const` }, feedbackFail: 'Without virtual, list[i]->send() always calls Notification::send().' },
+      { id: 'override', criterion: 'Every derived class overrides send() with override', marks: 1.5, concept: 'lab06', check: { type: 'count', pattern: R`send\s*\(\s*\)\s*const\s*override`, min: 3 }, feedbackFail: 'Write void send() const override in each derived class so the compiler checks the signature.' },
+      { id: 'vdtor', criterion: 'Virtual destructor in the base class', marks: 1.5, concept: 'lab06', check: { type: 'regex', pattern: R`virtual\s+~\s*Notification\s*\(` }, feedbackFail: 'delete list[i] through a base pointer only runs the derived destructor if ~Notification() is virtual.' },
+      { id: 'array', criterion: 'Dynamic array of base-class pointers', marks: 1, concept: 'lab09', check: { type: 'regex', pattern: R`new\s+Notification\s*\*\s*\[` }, feedbackFail: 'Notification** list = new Notification*[n];' },
+      { id: 'memory', criterion: 'No leaks (AddressSanitizer)', marks: 1.5, concept: 'lab09', check: { type: 'memory' }, feedbackFail: 'Delete every object, then delete[] the pointer array.' },
     ],
     starterCode: R`#include <iostream>
 #include <string>
@@ -240,7 +240,7 @@ int main() {
   },
   {
     id: 'PRG-OVR-02', version: 1, kind: 'programming', category: 'debugging', difficulty: 'advanced',
-    topics: ['overriding', 'method-hiding'], marks: 12, createdAt: C, origin: 'curated',
+    topics: ['lab06', 'lab07'], marks: 12, createdAt: C, origin: 'curated',
     title: 'Smart Home Sensors – Find the Overriding Bugs',
     sources: ['Lab 11 – overriding vs hiding (signature must match exactly, including const)', 'Polymorphism lecture – virtual destructors', 'Lecture sample code with subtle bugs (source analysis C6)'],
     scenario: 'A smart-home hub reads temperature sensors (which must report °F) and humidity sensors (capped at 100 %). The code compiles and runs, but every reading is wrong and the sensors never switch off. A junior developer is sure that "the derived classes already override everything".',
@@ -260,10 +260,10 @@ int main() {
       test('temps', '2\nT lab 0\nT out 37.5\n', 'lab: 32.0 F\nout: 99.5 F\nlab off\nout off', 2, true, 'Temperature conversion'),
     ],
     rubric: [
-      { id: 'virtual-read', criterion: 'read() is virtual in Sensor', marks: 1.5, concept: 'overriding', check: { type: 'regex', pattern: R`virtual\s+double\s+read\s*\(\s*\)\s*const` }, feedbackFail: 'report() calls read(); unless read() is virtual, Sensor::read() is always used.' },
-      { id: 'override', criterion: 'override on all four overriding functions', marks: 1.5, concept: 'overriding', check: { type: 'count', pattern: R`\)\s*const\s*override`, min: 4 }, feedbackFail: 'Mark read() and unit() in both derived classes with override; a missing const or a misspelt name then becomes a compile error instead of silent hiding.' },
-      { id: 'vdtor', criterion: 'Virtual destructor in Sensor', marks: 1, concept: 'overriding', check: { type: 'regex', pattern: R`virtual\s+~\s*Sensor\s*\(` }, feedbackFail: 'virtual ~Sensor() {} so delete through Sensor* calls ~TempSensor()/~HumiditySensor().' },
-      { id: 'memory', criterion: 'No leaks or mismatched deletes (AddressSanitizer)', marks: 1, concept: 'dynamic-memory', check: { type: 'memory' }, feedbackFail: 'Keep main()\'s delete calls; make the destructor virtual.' },
+      { id: 'virtual-read', criterion: 'read() is virtual in Sensor', marks: 1.5, concept: 'lab06', check: { type: 'regex', pattern: R`virtual\s+double\s+read\s*\(\s*\)\s*const` }, feedbackFail: 'report() calls read(); unless read() is virtual, Sensor::read() is always used.' },
+      { id: 'override', criterion: 'override on all four overriding functions', marks: 1.5, concept: 'lab06', check: { type: 'count', pattern: R`\)\s*const\s*override`, min: 4 }, feedbackFail: 'Mark read() and unit() in both derived classes with override; a missing const or a misspelt name then becomes a compile error instead of silent hiding.' },
+      { id: 'vdtor', criterion: 'Virtual destructor in Sensor', marks: 1, concept: 'lab06', check: { type: 'regex', pattern: R`virtual\s+~\s*Sensor\s*\(` }, feedbackFail: 'virtual ~Sensor() {} so delete through Sensor* calls ~TempSensor()/~HumiditySensor().' },
+      { id: 'memory', criterion: 'No leaks or mismatched deletes (AddressSanitizer)', marks: 1, concept: 'lab09', check: { type: 'memory' }, feedbackFail: 'Keep main()\'s delete calls; make the destructor virtual.' },
     ],
     starterCode: R`#include <iostream>
 #include <iomanip>
@@ -371,7 +371,7 @@ int main() {
   // -------------------------------------------------------------- METHOD HIDING
   {
     id: 'PRG-HID-01', version: 1, kind: 'programming', category: 'completion', difficulty: 'intermediate',
-    topics: ['method-hiding', 'function-overloading'], marks: 10, createdAt: C, origin: 'curated',
+    topics: ['lab06'], marks: 10, createdAt: C, origin: 'curated',
     title: 'Office Colour Printer – Un-hiding the Base Overloads',
     sources: ['Lab 11 – method hiding: a derived function hides ALL base functions with the same name', 'Method hiding lecture – using-declaration and Base:: qualified calls'],
     scenario: 'An office already has a Printer class with two print() overloads. A ColorPrinter is being added with a new print(doc, colour) function. After adding it, existing code such as colour.print("memo") stopped compiling, because the new function hides every inherited print().',
@@ -391,9 +391,9 @@ int main() {
       test('copies', 'Lab\n1\nM sheet 10\n', 'Lab printed sheet x10 (black)\nPages: 10', 2, true, 'Inherited overload with copies'),
     ],
     rubric: [
-      { id: 'using', criterion: 'using Printer::print; brings the hidden overloads back', marks: 2, concept: 'method-hiding', check: { type: 'regex', pattern: R`using\s+Printer\s*::\s*print\s*;` }, feedbackFail: 'A derived print() hides every Printer::print overload. Add using Printer::print; inside ColorPrinter.' },
-      { id: 'qualified', criterion: 'Base version called explicitly with Printer::print(...)', marks: 1, concept: 'method-hiding', check: { type: 'regex', pattern: R`Printer\s*::\s*print\s*\(` }, feedbackFail: 'Call the hidden base version with the scope operator: Printer::print(doc);' },
-      { id: 'public', criterion: 'Public inheritance', marks: 1, concept: 'method-hiding', check: { type: 'regex', pattern: R`class\s+ColorPrinter\s*:\s*public\s+Printer` }, feedbackFail: 'class ColorPrinter : public Printer' },
+      { id: 'using', criterion: 'using Printer::print; brings the hidden overloads back', marks: 2, concept: 'lab06', check: { type: 'regex', pattern: R`using\s+Printer\s*::\s*print\s*;` }, feedbackFail: 'A derived print() hides every Printer::print overload. Add using Printer::print; inside ColorPrinter.' },
+      { id: 'qualified', criterion: 'Base version called explicitly with Printer::print(...)', marks: 1, concept: 'lab06', check: { type: 'regex', pattern: R`Printer\s*::\s*print\s*\(` }, feedbackFail: 'Call the hidden base version with the scope operator: Printer::print(doc);' },
+      { id: 'public', criterion: 'Public inheritance', marks: 1, concept: 'lab06', check: { type: 'regex', pattern: R`class\s+ColorPrinter\s*:\s*public\s+Printer` }, feedbackFail: 'class ColorPrinter : public Printer' },
     ],
     starterCode: R`#include <iostream>
 #include <string>
@@ -485,7 +485,7 @@ int main() {
   // ---------------------------------------------------------- MIXED EXAM-LEVEL
   {
     id: 'PRG-MIX-01', version: 1, kind: 'programming', category: 'mixed', difficulty: 'exam',
-    topics: ['templates', 'dynamic-memory', 'operator-overloading', 'exception-handling'], marks: 20, createdAt: C, origin: 'curated',
+    topics: ['lab09', 'lab08', 'lab12'], marks: 20, createdAt: C, origin: 'curated',
     title: 'SensorLog<T> – A Safe Generic Log',
     sources: ['Lab 12 Task 6 – SafeArray (pattern: Rule of Three + operator[] + exceptions)', 'Lab 11 templates – class templates', 'Lab 10 operator overloading – operator[] and operator<<'],
     scenario: 'A laboratory logs sensor readings. Some instruments produce whole numbers and others decimals, so one class template is needed. The log has a fixed capacity, must reject bad indices instead of corrupting memory, and must copy safely because analysts often duplicate a log to try corrections on the copy.',
@@ -509,12 +509,12 @@ int main() {
       test('empty-copy', 'i 2\n3\nC 4\n=\nP\n', 'Error: Index 0 out of range\nAssigned: []\n[]', 2, true, 'Copying an empty log'),
     ],
     rubric: [
-      { id: 'template', criterion: 'SensorLog is a class template', marks: 1, concept: 'templates', check: { type: 'regex', pattern: R`template\s*<\s*(typename|class)\s+\w+\s*>\s*class\s+SensorLog` }, feedbackFail: 'template <typename T> class SensorLog { ... };' },
-      { id: 'copy-ctor', criterion: 'Deep copy constructor', marks: 1.5, concept: 'dynamic-memory', check: { type: 'all', checks: [{ type: 'regex', pattern: R`SensorLog\s*\(\s*const\s+SensorLog\s*(<\s*\w+\s*>)?\s*&` }, { type: 'count', pattern: R`new\s+\w+\s*\[`, min: 2 }] }, feedbackFail: 'SensorLog(const SensorLog& other) must allocate its own array and copy the elements.' },
-      { id: 'assign', criterion: 'Copy assignment checks self-assignment and returns *this', marks: 1.5, concept: 'dynamic-memory', check: { type: 'all', checks: [{ type: 'regex', pattern: R`operator\s*=\s*\(\s*const\s+SensorLog` }, { type: 'regex', pattern: R`this\s*==\s*&\s*\w+|&\s*\w+\s*==\s*this|this\s*!=\s*&\s*\w+` }, { type: 'regex', pattern: R`return\s*\*\s*this` }] }, feedbackFail: 'if (this != &other) { delete[] data; ...copy... } return *this;' },
-      { id: 'subscript', criterion: 'operator[] with bounds checking', marks: 1, concept: 'operator-overloading', check: { type: 'all', checks: [{ type: 'regex', pattern: R`operator\s*\[\s*\]\s*\(` }, { type: 'regex', pattern: R`throw\s+(std::)?out_of_range` }] }, feedbackFail: 'T& operator[](int i) { if (i < 0 || i >= size) throw out_of_range(...); return data[i]; }' },
-      { id: 'stream', criterion: 'operator<< overloaded', marks: 1, concept: 'operator-overloading', check: { type: 'regex', pattern: R`ostream\s*&\s*operator\s*<<\s*\(` }, feedbackFail: 'friend ostream& operator<<(ostream& os, const SensorLog& log)' },
-      { id: 'memory', criterion: 'No leaks, double frees or invalid accesses (AddressSanitizer)', marks: 2, concept: 'dynamic-memory', check: { type: 'memory' }, feedbackFail: 'Free the array in the destructor and in operator= (before re-allocating), and never share one array between two logs.' },
+      { id: 'template', criterion: 'SensorLog is a class template', marks: 1, concept: 'lab09', check: { type: 'regex', pattern: R`template\s*<\s*(typename|class)\s+\w+\s*>\s*class\s+SensorLog` }, feedbackFail: 'template <typename T> class SensorLog { ... };' },
+      { id: 'copy-ctor', criterion: 'Deep copy constructor', marks: 1.5, concept: 'lab12', check: { type: 'all', checks: [{ type: 'regex', pattern: R`SensorLog\s*\(\s*const\s+SensorLog\s*(<\s*\w+\s*>)?\s*&` }, { type: 'count', pattern: R`new\s+\w+\s*\[`, min: 2 }] }, feedbackFail: 'SensorLog(const SensorLog& other) must allocate its own array and copy the elements.' },
+      { id: 'assign', criterion: 'Copy assignment checks self-assignment and returns *this', marks: 1.5, concept: 'lab12', check: { type: 'all', checks: [{ type: 'regex', pattern: R`operator\s*=\s*\(\s*const\s+SensorLog` }, { type: 'regex', pattern: R`this\s*==\s*&\s*\w+|&\s*\w+\s*==\s*this|this\s*!=\s*&\s*\w+` }, { type: 'regex', pattern: R`return\s*\*\s*this` }] }, feedbackFail: 'if (this != &other) { delete[] data; ...copy... } return *this;' },
+      { id: 'subscript', criterion: 'operator[] with bounds checking', marks: 1, concept: 'lab08', check: { type: 'all', checks: [{ type: 'regex', pattern: R`operator\s*\[\s*\]\s*\(` }, { type: 'regex', pattern: R`throw\s+(std::)?out_of_range` }] }, feedbackFail: 'T& operator[](int i) { if (i < 0 || i >= size) throw out_of_range(...); return data[i]; }' },
+      { id: 'stream', criterion: 'operator<< overloaded', marks: 1, concept: 'lab08', check: { type: 'regex', pattern: R`ostream\s*&\s*operator\s*<<\s*\(` }, feedbackFail: 'friend ostream& operator<<(ostream& os, const SensorLog& log)' },
+      { id: 'memory', criterion: 'No leaks, double frees or invalid accesses (AddressSanitizer)', marks: 2, concept: 'lab09', check: { type: 'memory' }, feedbackFail: 'Free the array in the destructor and in operator= (before re-allocating), and never share one array between two logs.' },
     ],
     starterCode: R`#include <iostream>
 #include <stdexcept>
@@ -669,8 +669,8 @@ int main() {
 `,
   },
   {
-    id: 'PRG-MIX-02', version: 1, kind: 'programming', category: 'mixed', difficulty: 'exam',
-    topics: ['abstract-classes', 'operator-overloading', 'dynamic-memory', 'exception-handling', 'overriding'], marks: 20, createdAt: C, origin: 'curated',
+    id: 'PRG-MIX-02', version: 1, kind: 'programming', category: 'scenario', difficulty: 'exam',
+    topics: ['lab07', 'lab08', 'lab09', 'lab12', 'lab06'], marks: 20, createdAt: C, origin: 'curated',
     title: 'City Hospital Billing System',
     sources: ['Lab 12 final task style (combining abstract classes, operators, DMA and exceptions)', 'Lab 10 abstract classes – pure virtual functions', 'Lab 10 operator overloading – arithmetic, comparison and stream operators'],
     scenario: 'City Hospital bills two kinds of patients. Inpatients pay a daily room rate plus a Rs. 2000 admission fee, with 10 % off the whole bill for stays longer than 7 days. Outpatients pay per visit. Reception staff sometimes enter impossible values; such records are rejected and the rest of the batch is still processed. Management wants the day\'s total and the patient with the highest bill.',
@@ -692,12 +692,12 @@ int main() {
       test('all-rejected', '2\nI A 1 -5\nO B -1 10\n', 'Rejected: Invalid stay for A\nRejected: Invalid visits for B\nTotal: Rs. 0.00\nHighest: none', 2, true, 'Every record rejected'),
     ],
     rubric: [
-      { id: 'abstract', criterion: 'Patient is abstract (pure virtual bill())', marks: 1.5, concept: 'abstract-classes', check: { type: 'regex', pattern: R`virtual\s+\w+\s+bill\s*\(\s*\)\s*const\s*=\s*0` }, feedbackFail: 'virtual Bill bill() const = 0; makes Patient abstract and forces every patient type to define its bill.' },
-      { id: 'operators', criterion: 'Bill overloads +, > and <<', marks: 1.5, concept: 'operator-overloading', check: { type: 'all', checks: [{ type: 'regex', pattern: R`operator\s*\+\s*\(` }, { type: 'regex', pattern: R`operator\s*>\s*\(` }, { type: 'regex', pattern: R`operator\s*<<\s*\(` }] }, feedbackFail: 'Define Bill operator+(const Bill&) const, bool operator>(const Bill&) const and friend ostream& operator<<(ostream&, const Bill&).' },
-      { id: 'vdtor', criterion: 'Virtual destructor in Patient', marks: 1, concept: 'overriding', check: { type: 'regex', pattern: R`virtual\s+~\s*Patient\s*\(` }, feedbackFail: 'virtual ~Patient() {} – patients are deleted through Patient*.' },
-      { id: 'exceptions', criterion: 'Constructors throw invalid_argument; main catches by const reference', marks: 1, concept: 'exception-handling', check: { type: 'all', checks: [{ type: 'count', pattern: R`throw\s+(std::)?invalid_argument`, min: 2 }, { type: 'regex', pattern: R`catch\s*\(\s*const\s+(std::)?(invalid_argument|exception)\s*&` }] }, feedbackFail: 'Validate in the constructors and catch with catch (const invalid_argument& e).' },
-      { id: 'array', criterion: 'Dynamic array of Patient pointers', marks: 1, concept: 'dynamic-memory', check: { type: 'regex', pattern: R`new\s+Patient\s*\*\s*\[` }, feedbackFail: 'Patient** list = new Patient*[n];' },
-      { id: 'memory', criterion: 'No leaks (AddressSanitizer)', marks: 2, concept: 'dynamic-memory', check: { type: 'memory' }, feedbackFail: 'delete each stored patient, then delete[] list.' },
+      { id: 'abstract', criterion: 'Patient is abstract (pure virtual bill())', marks: 1.5, concept: 'lab07', check: { type: 'regex', pattern: R`virtual\s+\w+\s+bill\s*\(\s*\)\s*const\s*=\s*0` }, feedbackFail: 'virtual Bill bill() const = 0; makes Patient abstract and forces every patient type to define its bill.' },
+      { id: 'operators', criterion: 'Bill overloads +, > and <<', marks: 1.5, concept: 'lab08', check: { type: 'all', checks: [{ type: 'regex', pattern: R`operator\s*\+\s*\(` }, { type: 'regex', pattern: R`operator\s*>\s*\(` }, { type: 'regex', pattern: R`operator\s*<<\s*\(` }] }, feedbackFail: 'Define Bill operator+(const Bill&) const, bool operator>(const Bill&) const and friend ostream& operator<<(ostream&, const Bill&).' },
+      { id: 'vdtor', criterion: 'Virtual destructor in Patient', marks: 1, concept: 'lab06', check: { type: 'regex', pattern: R`virtual\s+~\s*Patient\s*\(` }, feedbackFail: 'virtual ~Patient() {} – patients are deleted through Patient*.' },
+      { id: 'exceptions', criterion: 'Constructors throw invalid_argument; main catches by const reference', marks: 1, concept: 'lab12', check: { type: 'all', checks: [{ type: 'count', pattern: R`throw\s+(std::)?invalid_argument`, min: 2 }, { type: 'regex', pattern: R`catch\s*\(\s*const\s+(std::)?(invalid_argument|exception)\s*&` }] }, feedbackFail: 'Validate in the constructors and catch with catch (const invalid_argument& e).' },
+      { id: 'array', criterion: 'Dynamic array of Patient pointers', marks: 1, concept: 'lab09', check: { type: 'regex', pattern: R`new\s+Patient\s*\*\s*\[` }, feedbackFail: 'Patient** list = new Patient*[n];' },
+      { id: 'memory', criterion: 'No leaks (AddressSanitizer)', marks: 2, concept: 'lab09', check: { type: 'memory' }, feedbackFail: 'delete each stored patient, then delete[] list.' },
     ],
     starterCode: R`#include <iostream>
 #include <iomanip>

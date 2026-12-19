@@ -16,7 +16,11 @@ test('health and meta are public and expose no credentials', async () => {
   const m = await c.get('/api/meta');
   assert.equal(m.status, 200);
   assert.ok(!/api[_-]?key|sk-ant|JUDGE0/i.test(JSON.stringify(m.json)));
-  assert.equal(m.json.topics.length, 13);
+  assert.equal(m.json.topics.filter((t) => t.track === 'lab').length, 11);
+  assert.equal(m.json.topics.filter((t) => t.track === 'theory').length, 15);
+  assert.deepEqual(m.json.topics.filter((t) => t.track === 'lab').map((t) => t.lab), [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12], 'labs in order, Lab 10 (MVC) excluded');
+  assert.ok(!/\bMVC\b|model.view.controller/i.test(JSON.stringify(m.json.topics)));
+  assert.deepEqual(Object.keys(m.json.examPresets).sort(), ['lab', 'theory']);
 });
 
 test('security headers are set', async () => {
@@ -71,11 +75,11 @@ test('CSRF: cross-origin and non-JSON writes are rejected', async () => {
 test('students cannot use instructor routes; instructors can', async () => {
   const s = await registered(ctx.app);
   assert.equal((await s.get('/api/admin/questions')).status, 403);
-  assert.equal((await s.post('/api/admin/generate', { topic: 'templates', kind: 'mcq' })).status, 403);
+  assert.equal((await s.post('/api/admin/generate', { topic: 'memory-templates', kind: 'mcq' })).status, 403);
   const t = await registered(ctx.app, 'teacher');
   const r = await t.get('/api/admin/questions');
   assert.equal(r.status, 200);
-  assert.equal((await t.post('/api/admin/generate', { topic: 'templates', kind: 'mcq' })).status, 503, 'AI disabled reports 503');
+  assert.equal((await t.post('/api/admin/generate', { topic: 'memory-templates', kind: 'mcq' })).status, 503, 'AI disabled reports 503');
 });
 
 test('run endpoint compiles real code and validates input', async () => {
@@ -134,17 +138,23 @@ test('next question avoids repeats and respects filters', async () => {
   const seen = new Set();
   let last = null;
   for (let i = 0; i < 4; i++) {
-    const r = await c.post('/api/practice/next', { topic: 'templates', exclude: last });
-    assert.ok(r.json.question.topics.includes('templates'));
+    const r = await c.post('/api/practice/next', { topic: 'lab09', exclude: last });
+    assert.ok(r.json.question.topics.includes('lab09'));
+    assert.equal(r.json.question.track, 'lab');
     assert.notEqual(r.json.question.id, last);
     last = r.json.question.id; seen.add(last);
     await c.post(`/api/questions/${last}/submit`, { answer: r.json.question.kind === 'mcq' ? 0 : r.json.question.kind === 'programming' ? { code: 'int main(){}' } : { text: 'x' } });
   }
   assert.ok(seen.size >= 3, 'mostly unseen questions');
   assert.equal((await c.post('/api/practice/next', { topic: 'nonsense' })).status, 400);
+  assert.equal((await c.post('/api/practice/next', { track: 'theory', topic: 'lab09' })).status, 400, 'lab topic in theory practice');
+  assert.equal((await c.post('/api/practice/next', { track: 'lab', kind: 'mcq' })).status, 400, 'theory kind in lab practice');
+  const th = await c.post('/api/practice/next', { track: 'theory' });
+  assert.equal(th.json.question.track, 'theory');
+  assert.notEqual(th.json.question.kind, 'programming');
 });
 
-async function startExam(c, body = { preset: 'mixed', durationMin: 30 }) {
+async function startExam(c, body = { preset: 'lab', durationMin: 30 }) {
   const r = await c.post('/api/exams', body);
   assert.equal(r.status, 201, JSON.stringify(r.json));
   return r.json;
@@ -153,45 +163,59 @@ async function startExam(c, body = { preset: 'mixed', durationMin: 30 }) {
 test('exam: paper structure, no secrets, marks add up, topics spread', async () => {
   const c = await registered(ctx.app);
   const e = await startExam(c);
-  assert.equal(e.questions.length, 11);
+  assert.equal(e.track, 'lab');
+  assert.equal(e.questions.length, 3);
+  assert.ok(e.questions.every((q) => q.kind === 'programming' && q.track === 'lab'), 'lab paper holds only lab tasks');
   assert.equal(e.maxScore, 50);
   assert.equal(e.questions.reduce((s, q) => s + q.marks, 0), 50);
   assert.ok(!SECRET.test(JSON.stringify(e)));
   assert.ok(e.remainingSec > 1790 && e.remainingSec <= 1800);
-  const progTopics = new Set(e.questions.filter((q) => q.kind === 'programming').flatMap((q) => q.topics));
-  assert.ok(progTopics.size >= 2);
-  assert.equal(new Set(e.questions.map((q) => q.id)).size, 11, 'no repeated question');
+  assert.ok(e.questions.filter((q) => q.section === 'A').every((q) => ['easy', 'intermediate'].includes(q.difficulty)));
+  assert.ok(e.questions.filter((q) => q.section === 'B').every((q) => ['advanced', 'exam'].includes(q.difficulty)));
+  assert.ok(new Set(e.questions.flatMap((q) => q.topics)).size >= 2);
+  assert.equal(new Set(e.questions.map((q) => q.id)).size, 3, 'no repeated question');
+  await c.post(`/api/exams/${e.id}/submit`, {});
+  const t = await startExam(c, { preset: 'theory', durationMin: 30 });
+  assert.equal(t.track, 'theory');
+  assert.equal(t.questions.length, 16);
+  assert.equal(t.maxScore, 43);
+  assert.ok(t.questions.every((q) => q.kind !== 'programming' && q.track === 'theory'), 'theory paper holds no lab tasks');
+  assert.ok(!SECRET.test(JSON.stringify(t)));
 });
 
 test('exam: invalid configurations are rejected', async () => {
   const c = await registered(ctx.app);
-  assert.equal((await c.post('/api/exams', { preset: 'mixed', durationMin: 1 })).status, 400);
+  assert.equal((await c.post('/api/exams', { preset: 'lab', durationMin: 1 })).status, 400);
+  assert.equal((await c.post('/api/exams', { preset: 'mixed' })).status, 400, 'no merged lab+theory paper');
   assert.equal((await c.post('/api/exams', { sections: [{ kinds: ['programming'], count: 40, marks: 10 }] })).status, 400);
-  assert.equal((await c.post('/api/exams', { preset: 'programming', topics: ['furps'] })).status, 422, 'no programming questions for a theory-only topic');
+  assert.equal((await c.post('/api/exams', { preset: 'lab', sections: [{ kinds: ['programming', 'mcq'], count: 2, marks: 10 }] })).status, 400, 'theory items in a lab paper');
+  assert.equal((await c.post('/api/exams', { preset: 'theory', sections: [{ kinds: ['programming'], count: 1, marks: 10 }] })).status, 400, 'lab tasks in a theory paper');
+  assert.equal((await c.post('/api/exams', { preset: 'lab', topics: ['furps'] })).status, 400, 'theory topic in a lab paper');
+  assert.equal((await c.post('/api/exams', { preset: 'lab', topics: ['lab02'], sections: [{ kinds: ['programming'], count: 15, marks: 50 }] })).status, 422, 'not enough questions');
 });
 
 test('exam: autosave, refresh recovery, locking, one active exam, submit, results', async () => {
   const c = await registered(ctx.app);
   const e = await startExam(c);
-  const mcq = e.questions.find((q) => q.kind === 'mcq');
-  const prog = e.questions.find((q) => q.kind === 'programming');
+  const [prog, mcq] = e.questions; // mcq: a second programming task, answered with its reference too
   const full = byId(prog.id);
   assert.equal((await c.post(`/api/questions/${prog.id}/submit`, { answer: { code: 'x' } })).status, 403, 'locked in practice');
   assert.equal((await c.get(`/api/questions/${prog.id}`)).status, 403);
   assert.equal((await c.post('/api/practice/next', {})).status, 409);
-  const saved = await c.put(`/api/exams/${e.id}/answers`, { answers: { [mcq.id]: byId(mcq.id).answer, [prog.id]: { code: full.referenceSolution } }, flags: { [mcq.id]: true }, visited: { [mcq.id]: true } });
+  const saved = await c.put(`/api/exams/${e.id}/answers`, { answers: { [mcq.id]: { code: byId(mcq.id).referenceSolution }, [prog.id]: { code: full.referenceSolution } }, flags: { [mcq.id]: true }, visited: { [mcq.id]: true } });
   assert.equal(saved.status, 200);
   const again = await c.get(`/api/exams/${e.id}`);
-  assert.deepEqual(again.json.answers[mcq.id], byId(mcq.id).answer);
+  assert.deepEqual(again.json.answers[mcq.id], { code: byId(mcq.id).referenceSolution });
   assert.equal(again.json.flags[mcq.id], true);
-  assert.equal((await c.post('/api/exams', { preset: 'mixed' })).status, 409, 'second exam blocked');
+  assert.equal((await c.post('/api/exams', { preset: 'theory' })).status, 409, 'second exam blocked');
   assert.equal((await c.get(`/api/exams/${e.id}/result`)).status, 409, 'no result before submit');
   assert.equal((await c.put(`/api/exams/${e.id}/answers`, { answers: { 'NOT-IN-EXAM': 1 } })).status, 400);
   const r = await c.post(`/api/exams/${e.id}/submit`, {});
   assert.equal(r.status, 200);
   const res = r.json.result;
   assert.equal(res.submitReason, 'manual');
-  assert.equal(res.unanswered, 9);
+  assert.equal(res.unanswered, 1);
+  assert.equal(res.track, 'lab');
   const progRes = res.questions.find((q) => q.id === prog.id);
   assert.equal(progRes.score, prog.marks, 'reference solution earns full scaled marks');
   assert.equal(res.questions.find((q) => q.id === mcq.id).score, mcq.marks);
@@ -204,7 +228,7 @@ test('exam: autosave, refresh recovery, locking, one active exam, submit, result
 
 test('exam: time-out auto-submits with the saved answers, even without a client', async () => {
   const c = await registered(ctx.app);
-  const e = await startExam(c);
+  const e = await startExam(c, { preset: 'theory', durationMin: 30 });
   const mcq = e.questions.find((q) => q.kind === 'mcq');
   await c.put(`/api/exams/${e.id}/answers`, { answers: { [mcq.id]: byId(mcq.id).answer } });
   // Move the deadline into the past (beyond the grace period).
@@ -252,22 +276,31 @@ test('dashboard figures are computed from stored attempts', async () => {
   const c = await registered(ctx.app);
   const empty = (await c.get('/api/stats/dashboard')).json;
   assert.equal(empty.totals.attempts, 0);
-  assert.equal(empty.readiness, 0);
-  assert.ok(empty.topics.every((t) => t.level === 'not-started'));
+  assert.equal(empty.tracks.lab.readiness, 0);
+  assert.equal(empty.tracks.theory.readiness, 0);
+  assert.equal(empty.tracks.lab.topics.length, 11);
+  assert.equal(empty.tracks.theory.topics.length, 15);
+  assert.ok([...empty.tracks.lab.topics, ...empty.tracks.theory.topics].every((t) => t.level === 'not-started'));
   const t = byId('PRG-TPL-01');
   await c.post('/api/questions/PRG-TPL-01/submit', { answer: { code: t.referenceSolution }, timeTakenSec: 600 });
   await c.post('/api/questions/MCQ-ABS-01/submit', { answer: [0, 1, 2, 3].find((i) => ![].concat(byId('MCQ-ABS-01').answer).includes(i)) });
   const d = (await c.get('/api/stats/dashboard')).json;
   assert.equal(d.totals.attempts, 2);
   assert.equal(d.totals.questionsSolved, 1);
-  assert.equal(d.topics.find((x) => x.id === 'templates').mastery, 100);
-  assert.equal(d.topics.find((x) => x.id === 'abstract-classes').level, 'weak');
-  assert.ok(d.weakTopics.includes('abstract-classes'));
-  assert.equal(d.areas.programming.accuracy, 100);
-  assert.equal(d.areas.theory.accuracy, 0);
-  assert.ok(d.recommendations.some((r) => r.topic === 'abstract-classes'));
+  const { lab, theory } = d.tracks;
+  assert.equal(lab.topics.find((x) => x.id === 'lab09').mastery, 100);
+  assert.equal(lab.topics.find((x) => x.id === 'lab09').label, 'Lab 09: Dynamic Memory and Templates');
+  assert.equal(theory.topics.find((x) => x.id === 'abstract-classes').level, 'weak');
+  assert.ok(theory.weakTopics.includes('abstract-classes'));
+  assert.ok(!lab.weakTopics.length, 'a theory mistake does not lower lab progress');
+  assert.equal(lab.accuracy, 100);
+  assert.equal(theory.accuracy, 0);
+  assert.equal(lab.attempts, 1);
+  assert.equal(theory.attempts, 1);
+  assert.ok(theory.recommendations.some((r) => r.topic === 'abstract-classes' && r.track === 'theory'));
+  assert.ok(lab.recommendations.every((r) => r.track === 'lab' && (!r.topic || r.topic.startsWith('lab'))));
   assert.equal(d.totals.totalTimeMin, 10);
-  assert.ok(d.readiness > 0);
+  assert.ok(lab.readiness > 0);
   const mistakes = (await c.get('/api/mistakes')).json.mistakes;
   assert.deepEqual(mistakes.map((m) => m.questionId), ['MCQ-ABS-01']);
 });
@@ -285,4 +318,20 @@ test('login is rate limited', async () => {
   let last;
   for (let i = 0; i < 22; i++) last = await c.post('/api/auth/login', { username: 'nobody', password: 'password123' }, { 'x-forwarded-for': '203.0.113.9' });
   assert.equal(last.status, 429);
+});
+
+test('dashboard: exam questions left blank are not counted as practised or as mistakes', async () => {
+  const c = await registered(ctx.app);
+  const e = await startExam(c, { preset: 'theory', durationMin: 30 });
+  const mcq = e.questions.find((q) => q.kind === 'mcq');
+  await c.put(`/api/exams/${e.id}/answers`, { answers: { [mcq.id]: 0 } });
+  const res = (await c.post(`/api/exams/${e.id}/submit`, {})).json.result;
+  assert.equal(res.unanswered, e.questions.length - 1);
+  const d = (await c.get('/api/stats/dashboard')).json;
+  assert.equal(d.tracks.theory.questionsAttempted, 1, 'only the answered question counts as attempted');
+  assert.ok(d.tracks.theory.readinessBreakdown[0].value <= Math.ceil(100 / 15) * mcq.topics.length, 'coverage reflects answered questions only');
+  assert.equal(d.tracks.theory.examsTaken, 1, 'the exam itself still counts, blank answers scoring 0 in it');
+  const m = (await c.get('/api/mistakes')).json;
+  const list = m.mistakes;
+  assert.ok(list.length <= 1, 'blank answers are not listed as mistakes');
 });

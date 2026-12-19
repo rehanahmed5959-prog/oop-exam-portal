@@ -48,6 +48,25 @@ function parseReport(file) {
   } catch { return null; }
 }
 
+/**
+ * Jobs run under unprivileged per-slot uids, so files are protected by ordinary permissions.
+ * Removes "other" access from the given paths (e.g. the application directory, which contains
+ * the reference solutions, and the data directory with the database) so student programs and the
+ * compiler cannot read them. Only meaningful when jobs drop privileges.
+ */
+export function restrictForJobs(paths, log = () => {}) {
+  const changed = [], problems = [];
+  for (const p of paths.filter(Boolean)) {
+    try {
+      const st = fs.statSync(p);
+      if (st.mode & 0o007) { fs.chmodSync(p, st.mode & ~0o007); changed.push(p); }
+    } catch (e) { if (e.code !== 'ENOENT') problems.push(`${p}: ${e.code || e.message}`); }
+  }
+  if (changed.length) log(`Runner isolation: removed access for other users from ${changed.join(', ')}`);
+  if (problems.length) log(`WARNING: could not restrict ${problems.join('; ')}`);
+  return { changed, problems };
+}
+
 export function createLocalRunner(opts = {}) {
   const cfg = {
     compiler: opts.compiler || process.env.CXX || 'g++',

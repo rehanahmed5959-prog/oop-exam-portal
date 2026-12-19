@@ -8,18 +8,19 @@ The left rail holds the main sections. On a phone it becomes a **Menu** button a
 
 ## Dashboard
 
-Shows how ready you are, based only on what you have actually answered:
-- overall readiness and average marks
-- mastery per topic, with weak and strong topics listed separately
-- programming vs theory accuracy
-- recent exams and activity
-- a recommended next practice
+Shows how ready you are, based only on what you have actually answered. The **lab exam** and the **theory exam** are tracked separately, side by side:
+- readiness for each exam, with how it was worked out
+- mastery per lab (Labs 01–09, 11, 12) and per theory unit, with weak and strong topics
+- previous exams, recommendations and repeated mistakes for each exam
+- time per question, recent activity and the last 14 days
+
+Exam questions you left blank are not counted as practised (they still score 0 in that exam).
 
 A new account starts empty and suggests where to begin.
 
 ## Topic practice
 
-1. Choose **All**, **Programming** or **Theory and diagrams**, then filter by topic, category, difficulty and type if you like.
+1. Choose **Lab exam** or **Theory exam**, then filter by lab or theory unit, category, difficulty and type if you like.
 2. Open a question from the list, or press **Start a question**. It gives you a question you haven't attempted first, then the ones you scored lowest on.
 
 ### Programming questions
@@ -79,6 +80,12 @@ In the exam room:
 
 The result page shows your total, marks per question and per topic, topics to revise, and the full feedback for every answer. Programming answers take a few seconds to mark; the page updates by itself.
 
+**If the compiler service fails** while marking, the affected answers are shown as **awaiting marking**. They are not counted against you: the total covers only marked questions, and the percentage is out of their marks. Press **Retry marking** once the service is back (your instructor can also re-mark the paper).
+
+## The compiler status badge
+
+The C++ editor and every programming question show the compiler's state: **Compiler available**, **Compiler busy**, **Compiler temporarily unavailable** or **Compiler not configured**. If a run fails because of the service, the message says so plainly and your code stays in the editor; press **Try again**. A compilation error or a crash in your own program is reported as such, never as a service problem.
+
 ## Mistakes to retry and attempt history
 
 **Mistakes to retry** lists questions you lost marks on, most repeated first, with a **Retry** link (from a past attempt: **Retry in practice**). **Attempt history** lists every graded answer, practice and exam; open one to see your answer and its feedback again.
@@ -88,4 +95,7 @@ The result page shows your total, marks per question and per topic, topics to re
 Accounts listed in `INSTRUCTOR_USERNAMES` see **Question bank**:
 - **Browse:** every question with its reference solution, hidden tests, rubric and validation report.
 - **Retire or restore:** retired questions are no longer served.
-- **Generate** (needs the AI key on the server): choose topic, question type, difficulty and marks. The 12-step pipeline log is shown for every job. Generated questions are added only if they pass the same automatic validation as the curated bank; rejected ones are kept with their report and never served.
+- **Generate from a template** (free, always available): choose an output-prediction topic or a lab programming task, optionally a seed. The program is compiled and run to get the real output, and the question is added only if it passes validation.
+- **Generate with AI** (only if the server owner approved the paid API): choose topic, question type, difficulty and marks. The 12-step pipeline log is shown for every job. Generated questions are added only if they pass the same automatic validation as the curated bank; rejected ones are kept with their report and never served.
+
+Instructors also see **Compiler service**: the current status and health check, figures since the server started (requests, student errors, infrastructure failures, duplicates avoided, latency), and every recorded failure. Use **Re-mark exam** on an open failure once the service has recovered.

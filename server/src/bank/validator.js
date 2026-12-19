@@ -1,6 +1,6 @@
 // Question validation gate. Every question — curated or AI-generated — must
 // pass before its status becomes "validated" and it can appear in practice or exams.
-import { TOPIC_IDS, CATEGORY_IDS, DIFFICULTY_IDS, KINDS, FURPS_CATEGORIES, FORBIDDEN_CODE, FORBIDDEN_TEXT } from '../syllabus.js';
+import { CATEGORIES, CATEGORY_IDS, DIFFICULTY_IDS, KINDS, FURPS_CATEGORIES, FORBIDDEN_CODE, FORBIDDEN_TEXT, forbiddenHits, trackOf, topicIdsOfTrack } from '../syllabus.js';
 import { evaluateProgramming } from '../eval/programming.js';
 import { gradeShort, gradeDiagram } from '../eval/theory.js';
 import { compareOutput } from '../eval/code.js';
@@ -37,15 +37,22 @@ export async function validateQuestion(q, { runner, existing = [], skipExecution
   need(typeof q.title === 'string' && q.title.trim().length >= 5, 'title is required');
   need(typeof q.marks === 'number' && q.marks > 0 && q.marks <= 50, 'marks must be a number in (0, 50]');
   need(Array.isArray(q.sources) && q.sources.length > 0, 'sources (traceability to course material) are required');
-  const topicsOk = Array.isArray(q.topics) && q.topics.length > 0 && q.topics.every((t) => TOPIC_IDS.includes(t));
-  check('syllabus-topics', topicsOk, topicsOk ? q.topics.join(', ') : `topics must be from the examination syllabus: ${JSON.stringify(q.topics)}`);
+  // Lab and theory syllabi are separate: a question's topics must all come from its own track.
+  const track = trackOf(q);
+  if (q.track !== undefined) need(q.track === track, `track must be "${track}" for ${q.kind} questions`);
+  const allowed = track ? topicIdsOfTrack(track) : [];
+  const topicsOk = Array.isArray(q.topics) && q.topics.length > 0 && q.topics.every((t) => allowed.includes(t));
+  check('syllabus-topics', topicsOk, topicsOk ? `${track}: ${q.topics.join(', ')}` : `topics must be from the ${track || '?'} syllabus (${allowed.join(', ')}): ${JSON.stringify(q.topics)}`);
+  const cat = CATEGORIES.find((c) => c.id === q.category);
+  if (cat && track) need(cat.tracks.includes(track), `category "${q.category}" is not used in the ${track} exam`);
+  if (q.kind === 'programming') for (const r of q.rubric || []) if (r.concept) need(allowed.includes(r.concept), `rubric ${r.id} concept "${r.concept}" is not a lab topic`);
   if (q.category === 'mixed' && Array.isArray(q.topics) && q.topics.length < 2) errors.push('mixed-topic questions need at least two topics');
 
   // ---- out-of-syllabus content ----
   const codeBlobs = [q.referenceSolution, q.starterCode, q.code].filter(Boolean).join('\n');
-  const codeHits = FORBIDDEN_CODE.filter((f) => f.re.test(codeBlobs)).map((f) => f.why);
+  const codeHits = forbiddenHits(FORBIDDEN_CODE, q, codeBlobs);
   const textBlob = [q.title, q.scenario, q.prompt, ...(q.requirements || [])].filter(Boolean).join('\n');
-  const textHits = FORBIDDEN_TEXT.filter((f) => f.re.test(textBlob)).map((f) => f.why);
+  const textHits = forbiddenHits(FORBIDDEN_TEXT, q, textBlob);
   check('out-of-syllabus', codeHits.length + textHits.length === 0, [...new Set([...codeHits, ...textHits])].join('; ') || 'none');
 
   // ---- duplicates ----

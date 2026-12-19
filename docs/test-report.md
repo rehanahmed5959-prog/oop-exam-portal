@@ -2,7 +2,9 @@
 
 Test environment: Linux container, Node 22.23, g++ 13.3, Chromium through Playwright. Date: 2026-12-19.
 
-**Result: all automated checks pass.** That does not mean the software is error-free. What was *not* tested is listed at the end and in `limitations.md`. Every defect found along the way is recorded in `defect-log.md` (DEF-001 to DEF-022, all fixed and re-tested).
+**Result: all automated checks pass.** That does not mean the software is error-free. What was *not* tested is listed at the end and in `limitations.md`. Every defect found along the way is recorded in `defect-log.md` (DEF-001 to DEF-029, all fixed and re-tested).
+
+**Not verified, and so not claimed:** a real Judge0 server, and any production deployment (Cloudflare or a public host). The Judge0 client passes every test against an API-faithful test double, but the Judge0 path must not be called fully operational until it is checked against a real server (see `compiler-service.md`).
 
 ## How to run
 
@@ -10,7 +12,7 @@ Test environment: Linux container, Node 22.23, g++ 13.3, Chromium through Playwr
 npm test
 ```
 
-Runs the server suite: 89 tests, about 45 s, needs g++.
+Runs the server suite: 156 tests, about 4 minutes, needs g++ (and root for the sandbox file-access test).
 
 ```bash
 npm run validate-bank
@@ -33,16 +35,48 @@ The last command is the browser walkthrough. Run it on a fresh database, with `I
 | Suite | File | Tests | Result | What it covers |
 |---|---|---|---|---|
 | Compiler | `server/test/compiler.test.js` | 20 | pass | Real g++ runs (see below) |
+| Compiler acceptance (Section 16) | `server/test/compiler-acceptance.test.js` | 39 | pass | The 20 mandatory cases on the local provider and the Judge0 test double, plus the sandbox file-access test |
+| Judge0 client and service layer | `server/test/judge0.test.js` | 19 | pass | Protocol, fault injection, dedupe, breaker, fallback rules, status, cost gate, exam pending/re-mark, no-compiler mode |
 | Evaluators | `server/test/evaluators.test.js` | 18 | pass | Every grader, including cheating attempts |
 | Validator | `server/test/validator.test.js` | 12 | pass | The gate rejects bad questions |
-| API / integration | `server/test/api.test.js` | 23 | pass | Auth, security, practice, exams end to end |
-| AI pipeline | `server/test/ai.test.js` | 12 | pass | Generation and feedback with a fake Claude client |
-| Judge0 adapter / no-compiler mode | `server/test/judge0.test.js` | 4 | pass | Requests, status mapping, errors, 503 behaviour |
-| **Total** | | **89** | **89 pass, 0 fail, 0 skipped** | |
-| Question bank | `npm run validate-bank` | 108 questions | 108 valid | Each reference solution scores full marks with the real compiler; each starter scores ≤ 50% |
-| Browser walkthrough | `e2e/walkthrough.cjs` | 21 steps | 21 pass, 0 console errors | Full user journey on desktop and phone width |
-| Docker image | manual | – | pass | Built and run; code executed inside (see `deployment.md`) |
-| Workers | `wrangler dev --local` | manual | pass | D1, assets, deep links, theory flows, 503 without Judge0 |
+| API / integration | `server/test/api.test.js` | 24 | pass | Auth, security, lab/theory practice and exams end to end, separate dashboards, blank answers |
+| AI pipeline | `server/test/ai.test.js` | 12 | pass | Generation and feedback with a fake Claude client; the paid-AI approval gate |
+| Template generator | `server/test/templates.test.js` | 12 | pass | Every template family × 3 seeds passes the validation gate; API |
+| **Total** | | **156** | **156 pass, 0 fail, 0 skipped** | |
+| Question bank | `npm run validate-bank` | 132 questions | 132 valid | Each reference solution scores full marks with the real compiler; each starter scores ≤ 50% |
+| Browser walkthrough | `e2e/walkthrough.cjs` | 24 steps | 24 pass, 0 console errors | Full user and instructor journey on desktop and phone width |
+| Outage walkthrough | manual, Playwright | – | pass | Server pointed at an unreachable Judge0: editor keeps the code, the badge shows the problem, an exam answer is held as pending, "Retry marking" explains itself |
+| Docker image | manual (earlier round) | – | pass | Built and run; code executed inside (see `deployment.md`) |
+| Workers | `wrangler dev --local` (earlier round) | manual | pass | D1, assets, deep links, theory flows, 503 without Judge0 |
+
+## Section 16: the 20 mandatory compiler cases
+
+Each case runs against two providers: **local** (real g++ in the real sandbox) and **judge0-double**. The second is our Judge0 client speaking HTTP to `server/test/judge0-double.js`, a test double that implements the Judge0 CE API and executes with the real local runner.
+
+| # | Case | Local | Judge0 double |
+|---|---|---|---|
+| 1 | Hello world | pass | pass |
+| 2 | stdin/stdout | pass | pass |
+| 3 | Multiple test cases | pass | pass |
+| 4 | Classes | pass | pass |
+| 5 | Constructors/destructors | pass | pass |
+| 6 | Inheritance | pass | pass |
+| 7 | Virtual functions | pass | pass |
+| 8 | Operator overloading | pass | pass |
+| 9 | Dynamic memory | pass | pass |
+| 10 | Templates | pass | pass |
+| 11 | STL | pass | pass |
+| 12 | Copy constructors | pass | pass |
+| 13 | Exceptions | pass | pass |
+| 14 | Syntax errors (diagnostics, no tests run, no retry) | pass | pass |
+| 15 | Runtime errors | pass | pass |
+| 16 | Infinite loops (timeout) | pass | pass |
+| 17 | Large input (200,000 numbers) | pass | pass |
+| 18 | Provider downtime → infrastructure error, HTTP 503, status "temporarily unavailable" | pass | pass |
+| 19 | Network interruption after submit → `unknown_status`, exactly one submission | n/a | pass |
+| 20 | Polling failures → retried within the deadline, then `polling_failed`, never resubmitted | n/a | pass |
+
+The extra fault-injection tests in `judge0.test.js` cover: connection refused with exponential backoff; HTTP 500 on submit (not resubmitted); 429 with `Retry-After` (honoured, then succeeds); persistent 429; 503 maintenance; 401 credentials; work stuck in "Processing" (provider timeout); lost tokens; Judge0 status 13; and a refused port (configuration error).
 
 ## Compiler and execution (20 tests)
 
@@ -149,11 +183,11 @@ Rejects questions that:
   - programming feedback never sends the reference solution to the model
   - the written-answer judge returns one decision per key point
 
-## Browser walkthrough (21 steps, `e2e/walkthrough.cjs`)
+## Browser walkthrough (24 steps, `e2e/walkthrough.cjs`)
 
 1. Sign-in page.
 2. Register.
-3. Practice list.
+3. Practice list (lab track, Lab 09).
 4. Open a programming question.
 5. Run the starter code.
 6. Submit a wrong attempt and see feedback.
@@ -161,19 +195,22 @@ Rejects questions that:
 8. MCQ practice.
 9. Draw and submit a diagram.
 10. FURPS practice.
-11. C++ editor.
-12. Start an exam.
-13. Refresh in the exam: answers restored.
-14. Navigate, flag, answer the programming question.
-15. Submit the exam and see results.
-16. Mistakes to retry.
-17. History and attempt detail.
-18. Dashboard filled with real figures.
-19. Phone width, 390 px: no horizontal overflow, the menu opens and closes.
-20. Log out.
-21. Instructor question bank.
+11. Compiler status badge shows "Compiler available".
+12. C++ editor.
+13. Start a theory exam.
+14. Refresh in the exam: answers restored.
+15. Navigate and flag.
+16. Submit the exam and see results.
+17. Mistakes to retry.
+18. History and attempt detail.
+19. Dashboard with separate lab and theory readiness.
+20. Phone width, 390 px: no horizontal overflow, the menu opens and closes.
+21. Log out.
+22. Instructor question bank.
+23. Instructor builds a question from a template; it passes validation.
+24. Instructor compiler service page: health check, metrics, failure list.
 
-The run fails on any failed step or any browser console error. Final run: 21/21 pass, no console errors.
+The run fails on any failed step or any browser console error. Final run on a fresh database: 24/24 pass, no console errors.
 
 ## Flaky test found and fixed
 
@@ -181,9 +218,10 @@ The exam-structure test failed once in about 7 runs. The generator sometimes pic
 
 ## Not tested
 
-- The live Judge0 service; the adapter is tested only against a fake.
+- A real Judge0 server. The client is tested only against the Judge0 API test double: Judge0 needs cgroup support that the build container lacks, and hosted Judge0 was unreachable.
+- A production deployment of any kind, so "production deployment has been tested successfully" is **not** met.
 - Real Claude API calls; the client is tested only against a fake that checks the request shape.
-- A deployed Cloudflare Worker, including the free plan's 10 ms CPU limit with PBKDF2.
+- A deployed Cloudflare Worker, including the free plan's CPU limit with PBKDF2.
 - The shipped Debian-based Docker image; it was tested with an Ubuntu runtime stage because Debian mirrors were blocked.
 - Load testing with many simultaneous students.
 - Browsers other than Chromium.

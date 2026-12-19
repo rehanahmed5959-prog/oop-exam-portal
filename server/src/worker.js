@@ -3,14 +3,22 @@ import { createD1Db } from './db/d1.js';
 import { createApp } from './app.js';
 import { createAi } from './ai/claude.js';
 import { readConfig, createJudge0FromEnv } from './settings.js';
+import { createCompilerService } from './compiler/service.js';
+import { brokenProvider } from './compiler/broken.js';
 
 let ready = null;
 async function init(env) {
   const config = readConfig(env);
   const db = createD1Db(env.DB);
   await db.migrate();
-  // Workers cannot spawn processes: code runs on Judge0 if configured, otherwise running code is unavailable.
-  const runner = env.JUDGE0_URL ? createJudge0FromEnv(env) : null;
+  // Workers cannot spawn processes and must never execute student code themselves: code runs on an
+  // isolated Judge0 if one is configured; otherwise running code is unavailable (theory still works).
+  let runner = null;
+  if (env.JUDGE0_URL) {
+    let primary;
+    try { primary = createJudge0FromEnv(env); } catch (e) { console.log('Compiler:', e.detail || e.message); primary = brokenProvider('judge0', e); }
+    runner = createCompilerService({ primary, log: console.log });
+  }
   const ai = createAi(env, { runner, log: console.log });
   const { app, bank } = createApp({ db, runner, ai, config, log: console.log });
   await bank.seedIfNeeded();

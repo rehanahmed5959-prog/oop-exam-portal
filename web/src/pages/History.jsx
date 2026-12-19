@@ -7,7 +7,7 @@ export default function History() {
   const { meta } = useApp();
   const [mode, setMode] = useState('');
   const { data, error, loading, reload } = useApi(`/attempts?limit=200${mode ? `&mode=${mode}` : ''}`);
-  const topicName = Object.fromEntries(meta.topics.map((t) => [t.id, t.name]));
+  const topicName = Object.fromEntries(meta.topics.map((t) => [t.id, t.label]));
   return (
     <>
       <div className="page-head">

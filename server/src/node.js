@@ -8,6 +8,7 @@ import { createNodeDb } from './db/node-sqlite.js';
 import { createApp } from './app.js';
 import { createAi } from './ai/claude.js';
 import { readConfig, createRunner } from './config.js';
+import { restrictForJobs } from './runner/local.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 for (const f of [path.join(here, '../.env'), path.join(here, '../../.env')]) {
@@ -20,12 +21,16 @@ export async function start({ port = Number(env.PORT || 8787), dbPath = env.DATA
   const config = readConfig(env);
   const db = createNodeDb(dbPath);
   await db.migrate();
-  const runner = runnerOverride !== undefined ? runnerOverride : createRunner(env, config.runner);
+  const runner = runnerOverride !== undefined ? runnerOverride : createRunner(env, config.runner, { fallback: config.fallback, log });
   if (runner?.isolation && !(runner.isolation.dropPrivileges && runner.isolation.network)) {
     log('WARNING: the local C++ runner is NOT fully isolated (' +
       [!runner.isolation.dropPrivileges && 'programs run as the server user (start the server as root so it can switch to per-job uids)',
        !runner.isolation.network && 'programs can reach the network (unshare is not permitted: in Docker add --cap-add SYS_ADMIN)'].filter(Boolean).join('; ') +
       '). Fine for a personal machine; for a shared deployment fix this or use RUNNER=judge0. See docs/deployment.md.');
+  }
+  if (runner?.isolation?.dropPrivileges && env.RUNNER_RESTRICT_FS !== 'false') {
+    // Student programs must not read the application (reference solutions) or the database.
+    restrictForJobs([path.resolve(here, '../..'), path.dirname(path.resolve(dbPath))], log);
   }
   const ai = createAi(env, { runner, log });
   const { app, bank } = createApp({ db, runner, ai, config, log });

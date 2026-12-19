@@ -6,5 +6,6 @@ import conceptual from './questions/theory-concepts.js';
 import outputs from './questions/output-prediction.js';
 import design from './questions/theory-design.js';
 import gapFill from './questions/gap-fill.js';
+import syllabusGaps from './questions/syllabus-gaps.js';
 
-export const CURATED = [...abstractTemplatesOps, ...memoryExceptionsEncap, ...polymorphismMixed, ...conceptual, ...outputs, ...design, ...gapFill];
+export const CURATED = [...abstractTemplatesOps, ...memoryExceptionsEncap, ...polymorphismMixed, ...conceptual, ...outputs, ...design, ...gapFill, ...syllabusGaps];

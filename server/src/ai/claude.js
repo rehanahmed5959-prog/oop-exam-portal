@@ -1,7 +1,7 @@
 // Claude integration (optional): question generation pipeline, feedback, and short-answer judging.
 // Enabled only when ANTHROPIC_API_KEY is configured on the SERVER. The key never reaches the browser.
 import Anthropic from '@anthropic-ai/sdk';
-import { TOPICS, topicById, TOPIC_IDS, FURPS_CATEGORIES, DIFFICULTIES, CATEGORIES } from '../syllabus.js';
+import { LAB_TOPICS, THEORY_TOPICS, topicById, TOPIC_IDS, FURPS_CATEGORIES, DIFFICULTIES, CATEGORIES, KIND_TRACK, allowsStl } from '../syllabus.js';
 import { validateQuestion } from '../bank/validator.js';
 
 const DEFAULT_MODEL = 'claude-opus-5-5';
@@ -17,7 +17,7 @@ const SCHEMAS = {
   programming: obj({
     title: str, scenario: str, requirements: strArr, constraints: strArr, inputFormat: str, outputFormat: str,
     tests: { type: 'array', items: obj({ label: str, input: str, expected: str, marks: num, hidden: { type: 'boolean' } }) },
-    rubric: { type: 'array', items: obj({ criterion: str, marks: num, concept: { type: 'string', enum: TOPIC_IDS }, check: { type: 'string', enum: ['regex', 'not_regex', 'count', 'memory'] }, pattern: str, min: num, feedbackFail: str }) },
+    rubric: { type: 'array', items: obj({ criterion: str, marks: num, concept: { type: 'string', enum: LAB_TOPICS.map((t) => t.id) }, check: { type: 'string', enum: ['regex', 'not_regex', 'count', 'memory'] }, pattern: str, min: num, feedbackFail: str }) },
     starterCode: str, referenceSolution: str, sourcePatternUsed: str,
   }),
   mcq: obj({ title: str, prompt: str, code: str, options: strArr, answer: num, explanation: str, sourcePatternUsed: str }),
@@ -34,11 +34,19 @@ const FEEDBACK_SCHEMA = obj({
 });
 const JUDGE_SCHEMA = obj({ decisions: { type: 'array', items: obj({ index: num, met: { type: 'boolean' }, reason: str }) } });
 
-const SYLLABUS_RULES = `Examination syllabus (the ONLY allowed content):
-Programming: abstract classes, templates, operator overloading, dynamic memory allocation (new/delete, new[]/delete[], copy constructor, copy assignment, Rule of Three), exception handling (try/throw/catch, <stdexcept>, custom exception classes), encapsulation, function overloading, function overriding (virtual, override), method hiding.
-Theory: UML class diagrams, use case diagrams, FURPS, FURPS+.
-Forbidden in code and text: STL containers or algorithms (vector, list, map, set, <algorithm>), smart pointers, file streams, threads, move semantics / Rule of Five, dynamic_cast / typeid, design patterns, MVC, Git.
+// The two exams have separate syllabi; a prompt only ever describes the one its question belongs to.
+function syllabusRules(track, topic) {
+  const list = track === 'lab'
+    ? `Laboratory (programming) exam syllabus, in lab order:\n${LAB_TOPICS.map((t) => `- Lab ${String(t.lab).padStart(2, '0')} ${t.name}: ${t.summary}`).join('\n')}`
+    : `Theory exam syllabus:\n${THEORY_TOPICS.map((t) => `- ${t.name}: ${t.summary}`).join('\n')}`;
+  const stl = allowsStl({ topics: [topic] })
+    ? 'STL is allowed for this question, limited to vector, list, map, iterators and <algorithm> (sort, find, count).'
+    : 'STL containers and algorithms (vector, list, map, <algorithm>) are NOT allowed for this topic.';
+  return `${list}
+Lab 10 (MVC) is excluded: never mention MVC. Also forbidden: design patterns, smart pointers, file streams, threads, move semantics / Rule of Five, dynamic_cast / typeid, Git.
+${stl}
 Language: standard C++17 compiled with g++ -std=c++17; programs read stdin and write stdout; std::string and <stdexcept> are allowed.`;
+}
 
 function kindInstructions(kind, marks) {
   switch (kind) {
@@ -90,6 +98,12 @@ function exemplarSummary(examples) {
 
 export function createAi(env = {}, { runner, log = () => {}, client: injected } = {}) {
   const apiKey = env.ANTHROPIC_API_KEY;
+  // Zero-cost policy: the Anthropic API is a paid, usage-billed service (a Claude chat subscription does not
+  // include API credits). It stays off unless the owner has explicitly approved the cost AND set a key.
+  // Without it the portal works fully: the bank, rule-based marking and the template generator need no AI.
+  if (env.AI_PAID_API_APPROVED !== 'true') {
+    return { enabled: false, model: null, reason: 'AI features are off: the Claude API is a paid service and its cost has not been approved (AI_PAID_API_APPROVED is not "true"). See docs/cost-audit.md.', judgeShort: null };
+  }
   if (!apiKey && !injected) {
     return { enabled: false, model: null, reason: 'ANTHROPIC_API_KEY is not set on the server', judgeShort: null };
   }
@@ -106,7 +120,8 @@ export function createAi(env = {}, { runner, log = () => {}, client: injected } 
     };
     let response;
     if (env.AI_DISABLE_FALLBACK === 'true') response = await client.messages.create(params);
-    // Server-side refusal fallback: if the primary model declines, the API retries on a fallback model in the same call.
+    // Server-side refusal fallback (only reachable once the paid API is approved): if the primary model declines,
+    // the API retries on a fallback model in the same call, which is billed too. AI_DISABLE_FALLBACK=true turns it off.
     else response = await client.beta.messages.create({ ...params, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' });
     if (response.stop_reason === 'refusal') throw Object.assign(new Error('The AI model declined this request'), { status: 422 });
     if (response.stop_reason === 'max_tokens') throw Object.assign(new Error('The AI response was cut off (max_tokens)'), { status: 502 });
@@ -146,11 +161,11 @@ export function createAi(env = {}, { runner, log = () => {}, client: injected } 
       if (!TOPIC_IDS.includes(topic)) throw Object.assign(new Error('Topic is not in the examination syllabus'), { status: 400 });
       if (!GEN_KINDS.includes(kind)) throw Object.assign(new Error(`Generation supports: ${GEN_KINDS.join(', ')}`), { status: 400 });
       const t = topicById[topic];
-      if (t.area === 'theory' && kind === 'programming') throw Object.assign(new Error('Programming questions need a programming topic'), { status: 400 });
-      if ((kind === 'furps') !== (topic === 'furps' || topic === 'furps-plus')) throw Object.assign(new Error('FURPS exercises must use the FURPS / FURPS+ topics'), { status: 400 });
+      if (KIND_TRACK[kind] !== t.track) throw Object.assign(new Error(kind === 'programming' ? 'Programming tasks need a lab topic (Labs 01–09, 11, 12)' : 'Theory questions need a theory-unit topic'), { status: 400 });
+      if ((kind === 'furps') !== (topic === 'furps')) throw Object.assign(new Error('FURPS exercises must use the FURPS / FURPS+ unit'), { status: 400 });
       if (!DIFFICULTIES.some((d) => d.id === difficulty)) throw Object.assign(new Error('Unknown difficulty'), { status: 400 });
       const m = Math.max(1, Math.min(Number(marks) || ({ programming: 12, mcq: 2, output: 4, short: 5, furps: 6 })[kind], 30));
-      step(1, 'Identify topic', `${t.name} (${t.area})`);
+      step(1, 'Identify topic', `${t.lab ? `Lab ${String(t.lab).padStart(2, '0')} ` : ''}${t.name} (${t.track} exam)`);
       // 2. Retrieve sources
       step(2, 'Retrieve sources', t.sources.join('; '));
       // 3. Analyse patterns (curated questions of the same topic act as patterns, never as text to copy)
@@ -160,7 +175,7 @@ export function createAi(env = {}, { runner, log = () => {}, client: injected } 
       const diffNote = { easy: 'one concept, direct application, small program', intermediate: 'one main concept plus a supporting one, some validation or edge cases', advanced: 'several interacting requirements and tricky edge cases', exam: 'examination level: combines the topic with related syllabus concepts under time pressure, comparable to a final-exam question' }[difficulty];
       step(4, 'Determine difficulty', `${difficulty}: ${diffNote}`);
 
-      const system = `You write original assessment questions for a university C++ Object-Oriented Programming final exam.\n${SYLLABUS_RULES}\nThe question must be unambiguous, complete, internally consistent, solvable with the syllabus only, and original: use the example patterns only for style and depth, never their scenarios or wording.`;
+      const system = `You write original assessment questions for the ${t.track === 'lab' ? 'laboratory (programming)' : 'theory'} part of a university C++ Object-Oriented Programming final exam.\n${syllabusRules(t.track, topic)}\nThe question must be unambiguous, complete, internally consistent, solvable with the syllabus only, and original: use the example patterns only for style and depth, never their scenarios or wording.`;
       let user = `Topic: ${t.name} — ${t.summary}\nCourse sources for this topic: ${t.sources.join('; ')}\nDifficulty: ${difficulty} (${diffNote}).\nQuestion type: ${kind}.\n\nExisting questions on this topic (patterns – do NOT reuse their scenarios):\n${exemplarSummary(examples) || '(none)'}\n\n${kindInstructions(kind, m)}\n\nIn sourcePatternUsed, name the lab/lecture pattern you followed.`;
 
       let question = null, validation = null;

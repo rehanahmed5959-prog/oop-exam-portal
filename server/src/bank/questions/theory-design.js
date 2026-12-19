@@ -30,7 +30,7 @@ export default [
       { text: 'Searching 5,000 student records by roll number takes less than 1 second.', answer: 'Performance', why: 'A measurable speed requirement.' },
       { text: 'A new type of room can be added without changing existing classes.', answer: 'Supportability', why: 'How easy the system is to change and extend.' },
     ]),
-  furps('FUR-SET-02', 'intermediate', ['furps', 'furps-plus'], 'Clinic appointment system (FURPS+)',
+  furps('FUR-SET-02', 'intermediate', ['furps'], 'Clinic appointment system (FURPS+)',
     'A small clinic wants an appointment system. Classify each requirement, including the "+" constraints.',
     [
       { text: 'A receptionist can book, reschedule and cancel appointments.', answer: 'Functionality', why: 'Features of the system.' },
@@ -40,7 +40,7 @@ export default [
       { text: 'It must run on the clinic\'s existing Windows PCs with 4 GB RAM.', answer: 'Physical constraint', why: 'The hardware it must run on.' },
       { text: 'A first-time receptionist can book an appointment in under 2 minutes without help.', answer: 'Usability', why: 'Measured ease of use.' },
     ]),
-  furps('FUR-SET-03', 'advanced', ['furps', 'furps-plus'], 'Bus ticketing kiosk',
+  furps('FUR-SET-03', 'advanced', ['furps'], 'Bus ticketing kiosk',
     'An intercity bus company is replacing its ticket counter with a self-service kiosk. Some requirements look similar – read them carefully.',
     [
       { text: 'The kiosk prints a ticket within 5 seconds of payment being approved.', answer: 'Performance', why: 'Response time is performance, even though printing is a feature.' },
@@ -51,7 +51,7 @@ export default [
       { text: 'The kiosk communicates with the bank only through the bank\'s card-payment terminal protocol.', answer: 'Interface constraint', why: 'Constrains the interface to an external system.' },
       { text: 'The kiosk cabinet must fit in a 60 cm × 60 cm floor space.', answer: 'Physical constraint', why: 'Physical/hardware limitation.' },
     ]),
-  furps('FUR-SET-04', 'exam', ['furps', 'furps-plus'], 'University library – mixed classification',
+  furps('FUR-SET-04', 'exam', ['furps'], 'University library – mixed classification',
     'The library committee listed requirements for the new Library Management System (the course\'s running example).',
     [
       { text: 'A member can borrow at most 3 books at a time.', answer: 'Functionality', why: 'A business rule describing a feature.' },
@@ -67,7 +67,7 @@ export default [
   // ---------------------------------------------------------- CLASS DIAGRAMS
   {
     id: 'DGM-CLS-01', version: 1, kind: 'diagram', diagramType: 'class', category: 'scenario', difficulty: 'easy',
-    topics: ['uml-class'], marks: 10, createdAt: C, origin: 'curated', title: 'Community library class diagram',
+    topics: ['uml-class', 'relationships'], marks: 10, createdAt: C, origin: 'curated', title: 'Community library class diagram',
     sources: [UMLH, A2],
     scenario: 'A community library keeps books and registered members. Each Book has a title, an ISBN and an availability flag (all private); it can be borrowed (borrow() returns bool) and returned (returnBook(), returns nothing). Each Member has a private name and member ID (int) and can borrow a book (borrowBook(b : Book*) : bool). The Library has a private name and can add books (addBook()). Books belong to exactly one library and are removed when the library record is deleted. Members are registered with the library but exist independently (they can join other libraries). A member can have up to 3 books on loan at a time.',
     prompt: 'Draw the UML class diagram: classes with attributes and operations (with visibility and types), and the relationships with multiplicities at the part / far end.',
@@ -130,7 +130,7 @@ export default [
   },
   {
     id: 'DGM-CLS-03', version: 1, kind: 'diagram', diagramType: 'class', category: 'application', difficulty: 'exam',
-    topics: ['uml-class', 'abstract-classes', 'dynamic-memory'], marks: 15, createdAt: C, origin: 'curated', title: 'Reverse-engineer a diagram from C++ code',
+    topics: ['uml-class', 'abstract-classes', 'memory-templates'], marks: 15, createdAt: C, origin: 'curated', title: 'Reverse-engineer a diagram from C++ code',
     sources: [UMLH, A2, 'Inheritance_UML_Assignment – code ↔ diagram translation'],
     scenario: `Draw the UML class diagram for the following C++ code. Use the code to decide visibility, types, abstract classes and the kind of each relationship.
 
@@ -289,7 +289,7 @@ public:
 
   // ------------------------------------------------- DIAGRAM INTERPRETATION
   {
-    id: 'MCQ-DGM-01', version: 1, kind: 'mcq', category: 'application', difficulty: 'intermediate', topics: ['uml-class'], marks: 2,
+    id: 'MCQ-DGM-01', version: 1, kind: 'mcq', category: 'application', difficulty: 'intermediate', topics: ['relationships', 'uml-class'], marks: 2,
     createdAt: C, origin: 'curated', title: 'From a UML association to C++', sources: [A2, UMLH],
     prompt: 'A diagram shows Team ◇—— Player with multiplicity 0..* at Player (hollow diamond at Team), and Player has "- name : string". Which C++ design matches it best?',
     options: [

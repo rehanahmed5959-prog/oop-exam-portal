@@ -6,8 +6,8 @@ import { useApi, useApp, Loading, ErrorNotice, useConfirm, fmtScore, fmtDate, KI
 export default function Exams() {
   const { meta } = useApp();
   const presets = meta.examPresets;
-  const [preset, setPreset] = useState('mixed');
-  const [duration, setDuration] = useState(presets.mixed.durationMin);
+  const [preset, setPreset] = useState(() => (new URLSearchParams(location.search).get('track') === 'theory' ? 'theory' : 'lab'));
+  const [duration, setDuration] = useState(presets[preset]?.durationMin ?? 90);
   const [topics, setTopics] = useState([]);
   const [difficulties, setDifficulties] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -18,7 +18,8 @@ export default function Exams() {
   const total = p.sections.reduce((s, x) => s + x.marks, 0);
   const active = data?.exams.find((e) => e.status === 'in_progress');
 
-  const choosePreset = (k) => { setPreset(k); setDuration(presets[k].durationMin); };
+  const choosePreset = (k) => { setPreset(k); setDuration(presets[k].durationMin); setTopics([]); };
+  const trackTopics = meta.topics.filter((t) => t.track === p.track);
   const toggle = (list, set, v) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   const start = async () => {
@@ -50,7 +51,7 @@ export default function Exams() {
       <div className="page-head">
         <div>
           <h1>Timed exams</h1>
-          <p>Each paper is assembled from validated questions, preferring ones you have not seen and spreading the topics. Programming and theory are marked separately.</p>
+          <p>The lab exam and the theory exam are separate papers with separate syllabi. Each paper is assembled from validated questions, preferring ones you have not seen and spreading the topics.</p>
         </div>
       </div>
 
@@ -65,14 +66,15 @@ export default function Exams() {
         <section className="sheet" aria-labelledby="setup-h">
           <h2 id="setup-h" className="section-title">Set up a paper</h2>
           <fieldset className="options">
-            <legend className="small"><b>Paper</b></legend>
+            <legend className="small"><b>Exam</b></legend>
             {Object.entries(presets).map(([k, v]) => (
               <label key={k} className={`option${preset === k ? ' selected' : ''}`}>
                 <input type="radio" name="preset" checked={preset === k} onChange={() => choosePreset(k)} />
                 <div>
-                  <div><b>{v.title}</b> <span className="muted small">· {v.durationMin} min · {v.sections.reduce((s, x) => s + x.marks, 0)} marks</span></div>
+                  <div><b>{v.title}</b> <span className="muted small">({v.durationMin} min, {v.sections.reduce((s, x) => s + x.marks, 0)} marks)</span></div>
+                  <div className="xs muted">{meta.tracks.find((t) => t.id === v.track)?.summary}</div>
                   <ul className="small muted" style={{ margin: '4px 0 0', paddingLeft: 18 }}>
-                    {v.sections.map((s) => <li key={s.id}>{s.name}: {s.count} question{s.count === 1 ? '' : 's'}, {s.marks} marks ({s.kinds.map((x) => KIND_NAMES[x]).join(', ')})</li>)}
+                    {v.sections.map((s) => <li key={s.id}>{s.name}: {s.count} question{s.count === 1 ? '' : 's'}, {s.marks} marks ({s.kinds.map((x) => KIND_NAMES[x]).join(', ')}{s.difficulties ? `; ${s.difficulties.join('/')}` : ''})</li>)}
                   </ul>
                 </div>
               </label>
@@ -93,10 +95,11 @@ export default function Exams() {
           </div>
 
           <fieldset className="field" style={{ border: 0, padding: 0 }}>
-            <legend className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Limit to topics (optional, leave empty for the whole syllabus)</legend>
-            <div className="grid two" style={{ gap: 4 }}>{meta.topics.map((t) => (
-              <label key={t.id} className="check small"><input type="checkbox" checked={topics.includes(t.id)} onChange={() => toggle(topics, setTopics, t.id)} /> {t.name} <span className="muted xs">({t.area})</span></label>
+            <legend className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Limit to {p.track === 'lab' ? 'labs' : 'theory units'} (optional, leave empty for the whole {p.track} syllabus)</legend>
+            <div className="grid two" style={{ gap: 4 }}>{trackTopics.map((t) => (
+              <label key={t.id} className="check small"><input type="checkbox" checked={topics.includes(t.id)} onChange={() => toggle(topics, setTopics, t.id)} /> {t.label}</label>
             ))}</div>
+            {p.track === 'lab' && <p className="xs muted" style={{ margin: '6px 0 0' }}>Lab 10 (MVC) is excluded from the examination.</p>}
           </fieldset>
 
           {error && <div className="notice error" role="alert" style={{ marginBottom: 12 }}>
@@ -115,7 +118,7 @@ export default function Exams() {
             <ul className="recs">{data.exams.map((e) => (
               <li key={e.id}>
                 <div>
-                  <div className="small"><b>{e.title}</b></div>
+                  <div className="small"><b>{e.title}</b> {e.track ? <span className="track-badge">{e.track === 'lab' ? 'Lab' : 'Theory'}</span> : <span className="track-badge">Combined (older)</span>}</div>
                   <div className="xs muted">{fmtDate(e.started_at)} · {e.status === 'in_progress' ? 'in progress' : e.status === 'grading' ? 'being marked' : e.submit_reason === 'timeout' ? 'auto-submitted' : 'submitted'}</div>
                 </div>
                 {e.status === 'submitted' ? (

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { Link } from '../router.jsx';
-import { Loading, ErrorNotice, Mark, Meter, EvaluationView, fmtScore, fmtDate, KIND_NAMES } from '../components/common.jsx';
+import { Loading, ErrorNotice, Mark, Meter, EvaluationView, RunErrorNotice, fmtScore, fmtDate, KIND_NAMES } from '../components/common.jsx';
 import { QuestionStatement, AnswerReview } from '../components/Question.jsx';
 
 const fmtDur = (s) => `${Math.floor(s / 60)} min ${s % 60 ? `${s % 60} s` : ''}`.trim();
@@ -10,6 +10,8 @@ export default function ExamResult({ id }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [open, setOpen] = useState({});
+  const [remark, setRemark] = useState({ busy: false, error: null, note: '' });
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let stop = false, timer;
@@ -20,7 +22,16 @@ export default function ExamResult({ id }) {
     }).catch((e) => !stop && setError(e));
     load();
     return () => { stop = true; clearTimeout(timer); };
-  }, [id]);
+  }, [id, reloadKey]);
+
+  const retryMarking = async () => {
+    setRemark({ busy: true, error: null, note: '' });
+    try {
+      const r = await api(`/exams/${encodeURIComponent(id)}/remark`, { method: 'POST', body: {} });
+      setRemark({ busy: false, error: null, note: r.stillPending ? `${r.remarked} answer${r.remarked === 1 ? '' : 's'} marked; ${r.stillPending} still waiting.` : 'All answers are now marked.' });
+      setReloadKey((k) => k + 1);
+    } catch (e) { setRemark({ busy: false, error: e, note: '' }); }
+  };
 
   if (error) return <><ErrorNotice error={error} />{error.status === 409 && <Link to={`/exams/${id}`} className="btn">Return to the exam</Link>}</>;
   if (!data) return <Loading />;
@@ -35,8 +46,21 @@ export default function ExamResult({ id }) {
           <h1>{data.title}</h1>
           <p>Submitted {fmtDate(data.submittedAt)}{r.submitReason === 'timeout' ? ' automatically when time ran out' : ''} · time used {fmtDur(r.durationSec)} · {r.unanswered} unanswered</p>
         </div>
-        <Mark score={r.score} max={r.maxScore} big label={`Total ${fmtScore(r.score)} out of ${fmtScore(r.maxScore)}, ${r.percentage} percent`} />
+        <Mark score={r.score} max={r.maxScore} big label={`${r.provisional ? 'Provisional total' : 'Total'} ${fmtScore(r.score)} out of ${fmtScore(r.maxScore)}, ${r.percentage} percent of the marked questions`} />
       </div>
+
+      {r.provisional && (
+        <div className="notice warn" role="status" style={{ marginBottom: 16 }}>
+          <b>{r.pending.length} answer{r.pending.length === 1 ? ' is' : 's are'} waiting to be marked ({fmtScore(r.pendingMarks)} marks).</b>{' '}
+          The compiler service failed while marking {r.pending.length === 1 ? 'it' : 'them'}. This is not counted against you: the score above covers only the marked questions, and the percentage is out of {fmtScore(r.maxScore - r.pendingMarks)} marks. Your answers are saved exactly as submitted.
+          <div className="row" style={{ marginTop: 8 }}>
+            <button className="btn small" onClick={retryMarking} disabled={remark.busy}>{remark.busy ? 'Marking…' : 'Retry marking'}</button>
+            {remark.note && <span className="small">{remark.note}</span>}
+          </div>
+          {remark.error && <div style={{ marginTop: 8 }}><RunErrorNotice error={remark.error} /></div>}
+        </div>
+      )}
+      {!r.provisional && remark.note && <div className="notice ok" role="status" style={{ marginBottom: 16 }}>{remark.note}</div>}
 
       <div className="grid two">
         <section className="sheet" aria-labelledby="sec-h">
@@ -69,10 +93,10 @@ export default function ExamResult({ id }) {
             <div key={x.id} className={i ? 'result-q' : ''}>
               <div className="row between">
                 <div>
-                  <b>Question {i + 1}.</b> {x.title} <span className="muted small">· {KIND_NAMES[x.kind]}{!x.answered ? ' · not answered' : ''}{x.kind === 'programming' && x.answered ? (x.compiled ? ' · compiled' : ' · did not compile') : ''}</span>
+                  <b>Question {i + 1}.</b> {x.title} <span className="muted small">· {KIND_NAMES[x.kind]}{!x.answered ? ' · not answered' : ''}{x.pending ? ' · awaiting marking' : x.kind === 'programming' && x.answered ? (x.compiled ? ' · compiled' : ' · did not compile') : ''}</span>
                 </div>
                 <div className="row">
-                  <span className="score-line">{fmtScore(x.score)}/{fmtScore(x.marks)}</span>
+                  {x.pending ? <span className="score-line pending" title="Not yet marked because the compiler service failed">–/{fmtScore(x.marks)}</span> : <span className="score-line">{fmtScore(x.score)}/{fmtScore(x.marks)}</span>}
                   <button className="btn small secondary" aria-expanded={!!open[x.id]} onClick={() => setOpen({ ...open, [x.id]: !open[x.id] })}>{open[x.id] ? 'Hide feedback' : 'Show feedback'}</button>
                 </div>
               </div>

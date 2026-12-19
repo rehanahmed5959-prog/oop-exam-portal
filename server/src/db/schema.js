@@ -24,7 +24,7 @@ export const SCHEMA = [
     title TEXT NOT NULL,
     marks REAL NOT NULL,
     status TEXT NOT NULL,            -- validated | rejected | retired | pending
-    origin TEXT NOT NULL,            -- curated | ai
+    origin TEXT NOT NULL,            -- curated | ai | template
     data TEXT NOT NULL,              -- full question JSON (incl. secrets: tests, rubric, solution)
     validation TEXT,                 -- JSON validation report
     content_hash TEXT NOT NULL,
@@ -93,6 +93,21 @@ export const SCHEMA = [
     report TEXT,                     -- JSON pipeline log
     created_at TEXT NOT NULL
   )`,
+  // Compiler-service failures, recorded separately from student results (never counted as mistakes).
+  `CREATE TABLE IF NOT EXISTS infra_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER,
+    exam_id TEXT,
+    question_id TEXT,
+    context TEXT NOT NULL,           -- exam | practice | run | validation
+    provider TEXT,
+    code TEXT NOT NULL,              -- InfraError code
+    detail TEXT,
+    created_at TEXT NOT NULL,
+    resolved_at TEXT,
+    resolution TEXT                  -- remarked | superseded
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_infra_exam ON infra_events(exam_id, question_id)`,
   `CREATE TABLE IF NOT EXISTS meta (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL

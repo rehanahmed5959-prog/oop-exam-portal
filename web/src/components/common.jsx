@@ -201,3 +201,53 @@ export function EvaluationView({ result, kind, compact = false }) {
     </div>
   );
 }
+
+// ---------- Compiler service status ----------
+const STATUS_TEXT = {
+  available: ['ok', 'Compiler available'],
+  processing: ['busy', 'Compiler busy'],
+  temporarily_unavailable: ['down', 'Compiler temporarily unavailable'],
+  configuration_error: ['config', 'Compiler not configured'],
+};
+
+/** Polls /api/compiler/status. The server reports "available" only after a real compile-and-run check. */
+export function useCompilerStatus(intervalMs = 60000) {
+  const [status, setStatus] = useState(null);
+  const refresh = useCallback(() => api('/compiler/status').then(setStatus).catch(() => setStatus((s) => s && { ...s, stale: true })), []);
+  useEffect(() => {
+    refresh();
+    const t = setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, intervalMs);
+    return () => clearInterval(t);
+  }, [refresh, intervalMs]);
+  return [status, refresh];
+}
+
+export function CompilerBadge({ status, compact = false }) {
+  if (!status) return <span className="cstatus" role="status"><span className="cdot" aria-hidden="true" />Checking compiler…</span>;
+  const [cls, label] = STATUS_TEXT[status.status] || STATUS_TEXT.temporarily_unavailable;
+  const title = [
+    status.checkedAt ? `Last checked ${fmtDate(status.checkedAt)}` : null,
+    status.responseMs != null ? `health check took ${status.responseMs} ms` : null,
+    status.usingFallback ? `using the verified backup ${status.fallback?.name}` : null,
+    status.retryAfterSec ? `retry in about ${status.retryAfterSec} s` : null,
+  ].filter(Boolean).join('; ');
+  return (
+    <span className={`cstatus ${cls}`} role="status" title={title}>
+      <span className="cdot" aria-hidden="true" />{label}{!compact && status.usingFallback ? ' (backup)' : ''}
+    </span>
+  );
+}
+
+/** Error from /run or a submission. Infrastructure failures say so plainly; the code is never touched. */
+export function RunErrorNotice({ error, onRetry }) {
+  if (!error) return null;
+  const infra = error.data?.infrastructure;
+  if (!infra) return <ErrorNotice error={error} />;
+  return (
+    <div className="notice warn" role="alert">
+      <b>The compiler service had a problem — this is not an error in your code.</b>
+      <div style={{ marginTop: 4 }}>{error.message}</div>
+      {onRetry && <button className="btn small secondary" style={{ marginTop: 8 }} onClick={onRetry}>Try again</button>}
+    </div>
+  );
+}

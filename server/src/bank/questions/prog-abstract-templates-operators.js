@@ -9,7 +9,7 @@ export default [
   // ------------------------------------------------------------------ ABSTRACT
   {
     id: 'PRG-ABS-01', version: 1, kind: 'programming', category: 'scenario', difficulty: 'easy',
-    topics: ['abstract-classes'], marks: 10, createdAt: C, origin: 'curated',
+    topics: ['lab07'], marks: 10, createdAt: C, origin: 'curated',
     title: 'Parking Plaza Billing',
     sources: ['Lab 08 (Khalid) Task 1 – Motorway Toll Plaza (pattern)', 'Lab 08 (Sajida) Example 4 – abstract class with several derived classes'],
     scenario: 'A shopping mall parking plaza charges vehicles by the hour. Every parked vehicle has a number plate and the hours it stayed, but each vehicle type calculates its fee differently. A plain "parked vehicle" never exists — every vehicle is a bike, a car or a van.',
@@ -30,10 +30,10 @@ export default [
       test('single-bike', '1\nB Q-1 1\n', 'Bike Q-1: 1h, fee Rs. 20\nTotal: Rs. 20', 2, true, 'Single vehicle'),
     ],
     rubric: [
-      { id: 'pure-fee', criterion: 'fee() is declared pure virtual (= 0) in ParkedVehicle', marks: 1, concept: 'abstract-classes', check: { type: 'regex', pattern: R`virtual\s+[\w:]+\s+fee\s*\([^)]*\)\s*(const\s*)?=\s*0\s*;` }, feedbackFail: 'Declare fee() as a pure virtual function: virtual int fee() const = 0; — this is what makes ParkedVehicle abstract.' },
-      { id: 'three-derived', criterion: 'Bike, Car and Van publicly inherit from ParkedVehicle', marks: 1, concept: 'abstract-classes', check: { type: 'count', pattern: R`:\s*public\s+ParkedVehicle\b`, min: 3 }, feedbackFail: 'Each concrete vehicle class must inherit from the abstract base: class Car : public ParkedVehicle.' },
-      { id: 'virtual-dtor', criterion: 'ParkedVehicle has a virtual destructor', marks: 1, concept: 'abstract-classes', check: { type: 'regex', pattern: R`virtual\s+~\s*ParkedVehicle\s*\(` }, feedbackFail: 'Objects are deleted through ParkedVehicle* pointers, so the base class needs virtual ~ParkedVehicle() {}.' },
-      { id: 'memory', criterion: 'No memory leaks or invalid deletes (checked with AddressSanitizer)', marks: 1, concept: 'dynamic-memory', check: { type: 'memory' }, feedbackFail: 'Delete every vehicle (delete arr[i]) and then the pointer array (delete[] arr).' },
+      { id: 'pure-fee', criterion: 'fee() is declared pure virtual (= 0) in ParkedVehicle', marks: 1, concept: 'lab07', check: { type: 'regex', pattern: R`virtual\s+[\w:]+\s+fee\s*\([^)]*\)\s*(const\s*)?=\s*0\s*;` }, feedbackFail: 'Declare fee() as a pure virtual function: virtual int fee() const = 0; — this is what makes ParkedVehicle abstract.' },
+      { id: 'three-derived', criterion: 'Bike, Car and Van publicly inherit from ParkedVehicle', marks: 1, concept: 'lab12', check: { type: 'count', pattern: R`:\s*public\s+ParkedVehicle\b`, min: 3 }, feedbackFail: 'Each concrete vehicle class must inherit from the abstract base: class Car : public ParkedVehicle.' },
+      { id: 'virtual-dtor', criterion: 'ParkedVehicle has a virtual destructor', marks: 1, concept: 'lab07', check: { type: 'regex', pattern: R`virtual\s+~\s*ParkedVehicle\s*\(` }, feedbackFail: 'Objects are deleted through ParkedVehicle* pointers, so the base class needs virtual ~ParkedVehicle() {}.' },
+      { id: 'memory', criterion: 'No memory leaks or invalid deletes (checked with AddressSanitizer)', marks: 1, concept: 'lab09', check: { type: 'memory' }, feedbackFail: 'Delete every vehicle (delete arr[i]) and then the pointer array (delete[] arr).' },
     ],
     starterCode: R`#include <iostream>
 #include <string>
@@ -110,7 +110,7 @@ int main() {
   },
   {
     id: 'PRG-ABS-02', version: 1, kind: 'programming', category: 'scenario', difficulty: 'intermediate',
-    topics: ['abstract-classes'], marks: 12, createdAt: C, origin: 'curated',
+    topics: ['lab07'], marks: 12, createdAt: C, origin: 'curated',
     title: 'Weighted Course Result',
     sources: ['Lab 08 (Sajida) Task 3 – University Assessment System', 'Lab 08 (Khalid) Example 1 – shared normal function calling pure virtual functions'],
     scenario: 'A university calculates a final course result from quizzes, assignments and exams. Each assessment stores the marks obtained and the total marks, but each type carries a different weight in the final result: a quiz is worth 15%, an assignment 25% and an exam 60%.',
@@ -131,10 +131,10 @@ int main() {
       test('grade-a', '3\nQ a 10 10\nA b 20 20\nE c 51 60\n', 'Quiz a: 10/10 -> 15.00\nAssignment b: 20/20 -> 25.00\nExam c: 51/60 -> 51.00\nTotal: 91.00\nGrade: A', 2, true, 'Grade A boundary'),
     ],
     rubric: [
-      { id: 'pure-weight', criterion: 'weight() is pure virtual in Assessment', marks: 1, concept: 'abstract-classes', check: { type: 'regex', pattern: R`virtual\s+double\s+weight\s*\(\s*\)\s*(const\s*)?=\s*0` }, feedbackFail: 'Declare virtual double weight() const = 0; in Assessment.' },
-      { id: 'contribution-once', criterion: 'contribution() is defined once, in the base class, and calls weight()', marks: 1.5, concept: 'abstract-classes', check: { type: 'all', checks: [{ type: 'count', pattern: R`\bcontribution\s*\(\s*\)\s*(const\s*)?(override\s*)?\{`, min: 1, max: 1 }, { type: 'regex', pattern: R`weight\s*\(\s*\)` }] }, feedbackFail: 'Write contribution() only in Assessment and let it call the pure virtual weight(): the base class defines the algorithm, each derived class supplies its weight.' },
-      { id: 'three-derived', criterion: 'Quiz, Assignment and Exam derive from Assessment', marks: 1, concept: 'abstract-classes', check: { type: 'count', pattern: R`:\s*public\s+Assessment\b`, min: 3 }, feedbackFail: 'Create three concrete classes deriving from Assessment.' },
-      { id: 'memory', criterion: 'No memory leaks (AddressSanitizer)', marks: 0.5, concept: 'dynamic-memory', check: { type: 'memory' }, feedbackFail: 'Delete every Assessment you created with new.' },
+      { id: 'pure-weight', criterion: 'weight() is pure virtual in Assessment', marks: 1, concept: 'lab07', check: { type: 'regex', pattern: R`virtual\s+double\s+weight\s*\(\s*\)\s*(const\s*)?=\s*0` }, feedbackFail: 'Declare virtual double weight() const = 0; in Assessment.' },
+      { id: 'contribution-once', criterion: 'contribution() is defined once, in the base class, and calls weight()', marks: 1.5, concept: 'lab07', check: { type: 'all', checks: [{ type: 'count', pattern: R`\bcontribution\s*\(\s*\)\s*(const\s*)?(override\s*)?\{`, min: 1, max: 1 }, { type: 'regex', pattern: R`weight\s*\(\s*\)` }] }, feedbackFail: 'Write contribution() only in Assessment and let it call the pure virtual weight(): the base class defines the algorithm, each derived class supplies its weight.' },
+      { id: 'three-derived', criterion: 'Quiz, Assignment and Exam derive from Assessment', marks: 1, concept: 'lab12', check: { type: 'count', pattern: R`:\s*public\s+Assessment\b`, min: 3 }, feedbackFail: 'Create three concrete classes deriving from Assessment.' },
+      { id: 'memory', criterion: 'No memory leaks (AddressSanitizer)', marks: 0.5, concept: 'lab09', check: { type: 'memory' }, feedbackFail: 'Delete every Assessment you created with new.' },
     ],
     starterCode: R`#include <iostream>
 #include <iomanip>
@@ -209,7 +209,7 @@ int main() {
   },
   {
     id: 'PRG-ABS-03', version: 1, kind: 'programming', category: 'debugging', difficulty: 'intermediate',
-    topics: ['abstract-classes'], marks: 10, createdAt: C, origin: 'curated',
+    topics: ['lab07'], marks: 10, createdAt: C, origin: 'curated',
     title: 'Streaming Subscriptions – Fix the Abstract Class Errors',
     sources: ['Lab 08 (Khalid) Example 2 – forgetting to override makes the child abstract', 'Lab 08 (Sajida) Example 3 – instantiating an abstract class', 'Lab 06 Task 11 – find the bugs'],
     scenario: 'A teammate wrote a billing program for a video-streaming service. It does not compile. The starter code below is their program. Paid plans are Basic (Rs. 499) and Premium (Rs. 899 plus Rs. 150 for each extra screen). The marketing team also wants to show a free trial invoice for a guest user.',
@@ -230,10 +230,10 @@ int main() {
       test('one-basic', '1\nB Kamran\n', 'Kamran - Basic: Rs. 499\nGuest - Trial: Rs. 0\nMonthly revenue: Rs. 499', 2, true, 'Single subscription'),
     ],
     rubric: [
-      { id: 'planname-override', criterion: 'Premium overrides planName() const with the override keyword', marks: 1, concept: 'abstract-classes', check: { type: 'count', pattern: R`string\s+planName\s*\(\s*\)\s*const\s*override`, min: 2 }, feedbackFail: 'The original Premium::planname() had a different name (and Basic used the correct one), so Premium stayed abstract. Write string planName() const override.' },
-      { id: 'trial-class', criterion: 'A concrete Trial class derives from Subscription', marks: 1, concept: 'abstract-classes', check: { type: 'regex', pattern: R`class\s+Trial\s*:\s*public\s+Subscription` }, feedbackFail: 'An abstract class cannot be instantiated. Create class Trial : public Subscription that overrides both pure virtual functions.' },
-      { id: 'virtual-dtor', criterion: 'Subscription has a virtual destructor', marks: 1, concept: 'abstract-classes', check: { type: 'regex', pattern: R`virtual\s+~\s*Subscription\s*\(` }, feedbackFail: 'Deleting a derived object through a base pointer needs a virtual destructor in the base.' },
-      { id: 'memory', criterion: 'No memory errors (AddressSanitizer)', marks: 1, concept: 'dynamic-memory', check: { type: 'memory' }, feedbackFail: 'Make sure each new has a matching delete and nothing is deleted twice.' },
+      { id: 'planname-override', criterion: 'Premium overrides planName() const with the override keyword', marks: 1, concept: 'lab07', check: { type: 'count', pattern: R`string\s+planName\s*\(\s*\)\s*const\s*override`, min: 2 }, feedbackFail: 'The original Premium::planname() had a different name (and Basic used the correct one), so Premium stayed abstract. Write string planName() const override.' },
+      { id: 'trial-class', criterion: 'A concrete Trial class derives from Subscription', marks: 1, concept: 'lab07', check: { type: 'regex', pattern: R`class\s+Trial\s*:\s*public\s+Subscription` }, feedbackFail: 'An abstract class cannot be instantiated. Create class Trial : public Subscription that overrides both pure virtual functions.' },
+      { id: 'virtual-dtor', criterion: 'Subscription has a virtual destructor', marks: 1, concept: 'lab07', check: { type: 'regex', pattern: R`virtual\s+~\s*Subscription\s*\(` }, feedbackFail: 'Deleting a derived object through a base pointer needs a virtual destructor in the base.' },
+      { id: 'memory', criterion: 'No memory errors (AddressSanitizer)', marks: 1, concept: 'lab09', check: { type: 'memory' }, feedbackFail: 'Make sure each new has a matching delete and nothing is deleted twice.' },
     ],
     starterCode: R`#include <iostream>
 #include <string>
@@ -353,7 +353,7 @@ int main() {
   // ------------------------------------------------------------------ TEMPLATES
   {
     id: 'PRG-TPL-01', version: 1, kind: 'programming', category: 'code-writing', difficulty: 'easy',
-    topics: ['templates'], marks: 10, createdAt: C, origin: 'curated',
+    topics: ['lab09'], marks: 10, createdAt: C, origin: 'curated',
     title: 'Generic Array Toolkit',
     sources: ['Lab 09 Task 3 – Function Templates: Array Toolkit (pattern)', 'Lab 09 Example 7 – template for arrays'],
     scenario: 'A data-entry tool needs the same three array operations for numbers and for names. Instead of writing every function twice, write each operation once as a function template.',
@@ -373,8 +373,8 @@ int main() {
       test('single', '1\n42\n42\n1\nOne\nOne\n', 'Reversed: 42\nLargest: 42\nCount of 42: 1\nReversed: One\nLargest: One\nCount of One: 1', 2, true, 'One-element arrays'),
     ],
     rubric: [
-      { id: 'three-templates', criterion: 'Three function templates are declared', marks: 2, concept: 'templates', check: { type: 'count', pattern: R`template\s*<\s*(typename|class)\s+\w+\s*>`, min: 3 }, feedbackFail: 'Each operation must be a function template: template <typename T> ...' },
-      { id: 'no-duplicates', criterion: 'No hand-written int/string versions of largest or countEqual', marks: 2, concept: 'templates', check: { type: 'not', check: { type: 'regex', pattern: R`\b(int|string|double)\s+(largest|countEqual)\s*\(\s*(int|string|double)\s+\w+\s*\[` } }, feedbackFail: 'Remove the type-specific copies: the template is instantiated for int and for string by the compiler.' },
+      { id: 'three-templates', criterion: 'Three function templates are declared', marks: 2, concept: 'lab12', check: { type: 'count', pattern: R`template\s*<\s*(typename|class)\s+\w+\s*>`, min: 3 }, feedbackFail: 'Each operation must be a function template: template <typename T> ...' },
+      { id: 'no-duplicates', criterion: 'No hand-written int/string versions of largest or countEqual', marks: 2, concept: 'lab09', check: { type: 'not', check: { type: 'regex', pattern: R`\b(int|string|double)\s+(largest|countEqual)\s*\(\s*(int|string|double)\s+\w+\s*\[` } }, feedbackFail: 'Remove the type-specific copies: the template is instantiated for int and for string by the compiler.' },
     ],
     starterCode: R`#include <iostream>
 #include <string>
@@ -443,7 +443,7 @@ int main() {
   },
   {
     id: 'PRG-TPL-02', version: 1, kind: 'programming', category: 'scenario', difficulty: 'intermediate',
-    topics: ['templates', 'dynamic-memory'], marks: 12, createdAt: C, origin: 'curated',
+    topics: ['lab09'], marks: 12, createdAt: C, origin: 'curated',
     title: 'Print Queue – BoundedQueue<T>',
     sources: ['Lab 09 Task 4 – Class Template Stack<T> (pattern)', 'Lab 09 Example 8 – member functions defined outside a class template', 'Lab 09 Example 9 – class template with a dynamic array'],
     scenario: 'An office printer accepts jobs first-in, first-out, but only a limited number at a time. The same queue logic is reused for job numbers (int) and for document names (string), so it must be a class template.',
@@ -465,10 +465,10 @@ int main() {
       test('empty', 'int 1 4\nD\nP\nE 3\nS\n', 'Queue empty\nQueue empty\nSize: 1', 2, true, 'Empty queue handling'),
     ],
     rubric: [
-      { id: 'class-template', criterion: 'BoundedQueue is a class template', marks: 1, concept: 'templates', check: { type: 'regex', pattern: R`template\s*<\s*(typename|class)\s+\w+\s*>\s*class\s+BoundedQueue` }, feedbackFail: 'Declare template <typename T> class BoundedQueue { ... };' },
-      { id: 'outside-def', criterion: 'Member functions defined outside the class with BoundedQueue<T>::', marks: 1, concept: 'templates', check: { type: 'count', pattern: R`BoundedQueue\s*<\s*\w+\s*>\s*::\s*\w+`, min: 2 }, feedbackFail: 'Define enqueue/dequeue outside: template <typename T> void BoundedQueue<T>::enqueue(T value) { ... }' },
-      { id: 'dynamic', criterion: 'Items are stored in a dynamic array (new T[...] / delete[])', marks: 1, concept: 'dynamic-memory', check: { type: 'all', checks: [{ type: 'regex', pattern: R`new\s+T\s*\[` }, { type: 'regex', pattern: R`delete\s*\[\s*\]` }] }, feedbackFail: 'Allocate with items = new T[capacity]; and free with delete[] items; in the destructor.' },
-      { id: 'memory', criterion: 'No leaks or invalid accesses (AddressSanitizer)', marks: 1, concept: 'dynamic-memory', check: { type: 'memory' }, feedbackFail: 'Check index arithmetic (use % capacity) and free the array in the destructor.' },
+      { id: 'class-template', criterion: 'BoundedQueue is a class template', marks: 1, concept: 'lab09', check: { type: 'regex', pattern: R`template\s*<\s*(typename|class)\s+\w+\s*>\s*class\s+BoundedQueue` }, feedbackFail: 'Declare template <typename T> class BoundedQueue { ... };' },
+      { id: 'outside-def', criterion: 'Member functions defined outside the class with BoundedQueue<T>::', marks: 1, concept: 'lab09', check: { type: 'count', pattern: R`BoundedQueue\s*<\s*\w+\s*>\s*::\s*\w+`, min: 2 }, feedbackFail: 'Define enqueue/dequeue outside: template <typename T> void BoundedQueue<T>::enqueue(T value) { ... }' },
+      { id: 'dynamic', criterion: 'Items are stored in a dynamic array (new T[...] / delete[])', marks: 1, concept: 'lab09', check: { type: 'all', checks: [{ type: 'regex', pattern: R`new\s+T\s*\[` }, { type: 'regex', pattern: R`delete\s*\[\s*\]` }] }, feedbackFail: 'Allocate with items = new T[capacity]; and free with delete[] items; in the destructor.' },
+      { id: 'memory', criterion: 'No leaks or invalid accesses (AddressSanitizer)', marks: 1, concept: 'lab09', check: { type: 'memory' }, feedbackFail: 'Check index arithmetic (use % capacity) and free the array in the destructor.' },
     ],
     starterCode: R`#include <iostream>
 #include <string>
@@ -545,7 +545,7 @@ int main() {
   },
   {
     id: 'PRG-TPL-03', version: 1, kind: 'programming', category: 'mixed', difficulty: 'advanced',
-    topics: ['templates', 'operator-overloading'], marks: 12, createdAt: C, origin: 'curated',
+    topics: ['lab09', 'lab08'], marks: 12, createdAt: C, origin: 'curated',
     title: 'Courier Hub – Heaviest Item',
     sources: ['Lab 09 Example 10 – making a user class work with a template (operator>)', 'Lab 08 (Sajida) Example 10 – friend operator<<'],
     scenario: 'A courier hub weighs parcels (identified by a code, weight in kg) and letters (weight in grams as whole numbers). The same generic functions must find the heaviest item and display all items for both kinds.',
@@ -565,9 +565,9 @@ int main() {
       test('ties', '3\nX1 1\nX2 3\nX3 3\n3\n7 7 7\n', 'Parcels:\nX1 (1 kg)\nX2 (3 kg)\nX3 (3 kg)\nHeaviest parcel: X2 (3 kg)\nHeaviest letter: 7', 2, true, 'Equal weights keep the first'),
     ],
     rubric: [
-      { id: 'op-gt', criterion: 'Parcel overloads operator> returning bool', marks: 1.5, concept: 'operator-overloading', check: { type: 'regex', pattern: R`bool\s+(Parcel\s*::\s*)?operator\s*>\s*\(` }, feedbackFail: 'heaviest() uses a > b, so Parcel needs bool operator>(const Parcel& other) const.' },
-      { id: 'op-out', criterion: 'Friend operator<< returning ostream&', marks: 1.5, concept: 'operator-overloading', check: { type: 'all', checks: [{ type: 'regex', pattern: R`friend\s+(std::)?ostream\s*&\s*operator\s*<<` }, { type: 'regex', pattern: R`return\s+\w+\s*;[\s\S]*` }] }, feedbackFail: 'Declare friend ostream& operator<<(ostream& out, const Parcel& p); and return out so output can be chained.' },
-      { id: 'templates', criterion: 'heaviest and showAll are function templates (no Parcel/int copies)', marks: 2, concept: 'templates', check: { type: 'all', checks: [{ type: 'count', pattern: R`template\s*<\s*(typename|class)\s+\w+\s*>`, min: 2 }, { type: 'not', check: { type: 'regex', pattern: R`\b(Parcel|int)\s+heaviest\s*\(\s*(Parcel|int)` } }] }, feedbackFail: 'Write heaviest and showAll once as templates; the compiler creates the Parcel and int versions.' },
+      { id: 'op-gt', criterion: 'Parcel overloads operator> returning bool', marks: 1.5, concept: 'lab08', check: { type: 'regex', pattern: R`bool\s+(Parcel\s*::\s*)?operator\s*>\s*\(` }, feedbackFail: 'heaviest() uses a > b, so Parcel needs bool operator>(const Parcel& other) const.' },
+      { id: 'op-out', criterion: 'Friend operator<< returning ostream&', marks: 1.5, concept: 'lab08', check: { type: 'all', checks: [{ type: 'regex', pattern: R`friend\s+(std::)?ostream\s*&\s*operator\s*<<` }, { type: 'regex', pattern: R`return\s+\w+\s*;[\s\S]*` }] }, feedbackFail: 'Declare friend ostream& operator<<(ostream& out, const Parcel& p); and return out so output can be chained.' },
+      { id: 'templates', criterion: 'heaviest and showAll are function templates (no Parcel/int copies)', marks: 2, concept: 'lab09', check: { type: 'all', checks: [{ type: 'count', pattern: R`template\s*<\s*(typename|class)\s+\w+\s*>`, min: 2 }, { type: 'not', check: { type: 'regex', pattern: R`\b(Parcel|int)\s+heaviest\s*\(\s*(Parcel|int)` } }] }, feedbackFail: 'Write heaviest and showAll once as templates; the compiler creates the Parcel and int versions.' },
     ],
     starterCode: R`#include <iostream>
 #include <string>
@@ -633,7 +633,7 @@ int main() {
   // ------------------------------------------------------------- OPERATORS
   {
     id: 'PRG-OPO-01', version: 1, kind: 'programming', category: 'code-writing', difficulty: 'easy',
-    topics: ['operator-overloading'], marks: 10, createdAt: C, origin: 'curated',
+    topics: ['lab08'], marks: 10, createdAt: C, origin: 'curated',
     title: 'Money Arithmetic',
     sources: ['Lab 08 (Sajida) Examples 7–10 – +, -, ==, <<', 'Whiteboard: Complex::add (board 3)'],
     scenario: 'A wallet app stores amounts as rupees and paisa (100 paisa = 1 rupee). It needs to add and subtract amounts, compare them and print them the way a receipt does.',
@@ -653,10 +653,10 @@ int main() {
       test('borrow', '7 5 2 99\n', 'A = Rs. 7.05\nB = Rs. 2.99\nA + B = Rs. 10.04\nA - B = Rs. 4.06\nA == B: no', 2, true, 'Borrowing in subtraction'),
     ],
     rubric: [
-      { id: 'plus', criterion: 'operator+ is overloaded and returns Money', marks: 1, concept: 'operator-overloading', check: { type: 'regex', pattern: R`Money\s+(Money\s*::\s*)?operator\s*\+\s*\(` }, feedbackFail: 'Write Money operator+(const Money& other) const that returns a new object.' },
-      { id: 'minus', criterion: 'operator- is overloaded and returns Money', marks: 1, concept: 'operator-overloading', check: { type: 'regex', pattern: R`Money\s+(Money\s*::\s*)?operator\s*-\s*\(` }, feedbackFail: 'Write Money operator-(const Money& other) const.' },
-      { id: 'eq', criterion: 'operator== returns bool', marks: 1, concept: 'operator-overloading', check: { type: 'regex', pattern: R`bool\s+(Money\s*::\s*)?operator\s*==\s*\(` }, feedbackFail: 'Write bool operator==(const Money& other) const.' },
-      { id: 'out', criterion: 'operator<< is a friend returning ostream&', marks: 1, concept: 'operator-overloading', check: { type: 'regex', pattern: R`friend\s+(std::)?ostream\s*&\s*operator\s*<<` }, feedbackFail: 'The left operand of << is cout, so operator<< must be a non-member friend: friend ostream& operator<<(ostream&, const Money&).' },
+      { id: 'plus', criterion: 'operator+ is overloaded and returns Money', marks: 1, concept: 'lab08', check: { type: 'regex', pattern: R`Money\s+(Money\s*::\s*)?operator\s*\+\s*\(` }, feedbackFail: 'Write Money operator+(const Money& other) const that returns a new object.' },
+      { id: 'minus', criterion: 'operator- is overloaded and returns Money', marks: 1, concept: 'lab08', check: { type: 'regex', pattern: R`Money\s+(Money\s*::\s*)?operator\s*-\s*\(` }, feedbackFail: 'Write Money operator-(const Money& other) const.' },
+      { id: 'eq', criterion: 'operator== returns bool', marks: 1, concept: 'lab08', check: { type: 'regex', pattern: R`bool\s+(Money\s*::\s*)?operator\s*==\s*\(` }, feedbackFail: 'Write bool operator==(const Money& other) const.' },
+      { id: 'out', criterion: 'operator<< is a friend returning ostream&', marks: 1, concept: 'lab08', check: { type: 'regex', pattern: R`friend\s+(std::)?ostream\s*&\s*operator\s*<<` }, feedbackFail: 'The left operand of << is cout, so operator<< must be a non-member friend: friend ostream& operator<<(ostream&, const Money&).' },
     ],
     starterCode: R`#include <iostream>
 using namespace std;
@@ -711,8 +711,8 @@ int main() {
 `,
   },
   {
-    id: 'PRG-OPO-02', version: 1, kind: 'programming', category: 'scenario', difficulty: 'intermediate',
-    topics: ['operator-overloading'], marks: 14, createdAt: C, origin: 'curated',
+    id: 'PRG-OPO-02', version: 1, kind: 'programming', category: 'application', difficulty: 'intermediate',
+    topics: ['lab08'], marks: 14, createdAt: C, origin: 'curated',
     title: 'Match Clock',
     sources: ['Lab 08 (Khalid) Example 3 – Time with +, <', 'Lab 08 (Khalid) Example 4 – prefix and postfix ++', 'Lab 08 (Khalid) Example 5 – << and >> for Time'],
     scenario: 'A sports scoreboard keeps match time as minutes and seconds. The operator needs to add stoppage time, compare periods, and tick the clock forward one second at a time.',
@@ -733,11 +733,11 @@ int main() {
       test('normalise-input', '1 70 3 5\n', 'a = 02:10\nb = 03:05\na + b = 05:15\na is shorter\nc = 02:10, a = 02:11\nd = 03:06, b = 03:06', 2, true, 'Normalising after >>'),
     ],
     rubric: [
-      { id: 'prefix', criterion: 'Prefix ++ returns Clock& with no parameter', marks: 1.5, concept: 'operator-overloading', check: { type: 'regex', pattern: R`Clock\s*&\s*(Clock\s*::\s*)?operator\s*\+\+\s*\(\s*\)` }, feedbackFail: 'Prefix: Clock& operator++() { ...; return *this; }' },
-      { id: 'postfix', criterion: 'Postfix ++ uses the dummy int parameter and returns a copy', marks: 1.5, concept: 'operator-overloading', check: { type: 'regex', pattern: R`Clock\s+(Clock\s*::\s*)?operator\s*\+\+\s*\(\s*int\s*\w*\s*\)` }, feedbackFail: 'Postfix: Clock operator++(int) { Clock old = *this; ...; return old; }' },
-      { id: 'stream', criterion: 'Friend << and >> returning the stream', marks: 1, concept: 'operator-overloading', check: { type: 'all', checks: [{ type: 'regex', pattern: R`ostream\s*&\s*operator\s*<<` }, { type: 'regex', pattern: R`istream\s*&\s*operator\s*>>` }] }, feedbackFail: 'Write friend ostream& operator<<(ostream&, const Clock&) and friend istream& operator>>(istream&, Clock&).' },
-      { id: 'less', criterion: 'operator< returns bool', marks: 1, concept: 'operator-overloading', check: { type: 'regex', pattern: R`bool\s+(Clock\s*::\s*)?operator\s*<\s*\(` }, feedbackFail: 'Write bool operator<(const Clock& other) const comparing total seconds.' },
-      { id: 'private', criterion: 'minutes and seconds are private', marks: 1, concept: 'encapsulation', check: { type: 'not', check: { type: 'regex', pattern: R`public\s*:\s*int\s+minutes` } }, feedbackFail: 'Keep the data members private; the friend operators can still read them.' },
+      { id: 'prefix', criterion: 'Prefix ++ returns Clock& with no parameter', marks: 1.5, concept: 'lab08', check: { type: 'regex', pattern: R`Clock\s*&\s*(Clock\s*::\s*)?operator\s*\+\+\s*\(\s*\)` }, feedbackFail: 'Prefix: Clock& operator++() { ...; return *this; }' },
+      { id: 'postfix', criterion: 'Postfix ++ uses the dummy int parameter and returns a copy', marks: 1.5, concept: 'lab08', check: { type: 'regex', pattern: R`Clock\s+(Clock\s*::\s*)?operator\s*\+\+\s*\(\s*int\s*\w*\s*\)` }, feedbackFail: 'Postfix: Clock operator++(int) { Clock old = *this; ...; return old; }' },
+      { id: 'stream', criterion: 'Friend << and >> returning the stream', marks: 1, concept: 'lab08', check: { type: 'all', checks: [{ type: 'regex', pattern: R`ostream\s*&\s*operator\s*<<` }, { type: 'regex', pattern: R`istream\s*&\s*operator\s*>>` }] }, feedbackFail: 'Write friend ostream& operator<<(ostream&, const Clock&) and friend istream& operator>>(istream&, Clock&).' },
+      { id: 'less', criterion: 'operator< returns bool', marks: 1, concept: 'lab08', check: { type: 'regex', pattern: R`bool\s+(Clock\s*::\s*)?operator\s*<\s*\(` }, feedbackFail: 'Write bool operator<(const Clock& other) const comparing total seconds.' },
+      { id: 'private', criterion: 'minutes and seconds are private', marks: 1, concept: 'lab02', check: { type: 'not', check: { type: 'regex', pattern: R`public\s*:\s*int\s+minutes` } }, feedbackFail: 'Keep the data members private; the friend operators can still read them.' },
     ],
     starterCode: R`#include <iostream>
 using namespace std;
@@ -789,7 +789,7 @@ int main() {
   },
   {
     id: 'PRG-OPO-03', version: 1, kind: 'programming', category: 'scenario', difficulty: 'advanced',
-    topics: ['operator-overloading', 'encapsulation'], marks: 15, createdAt: C, origin: 'curated',
+    topics: ['lab08', 'lab02'], marks: 15, createdAt: C, origin: 'curated',
     title: 'Cricket Innings Scoreboard',
     sources: ['Lab 08 (Khalid) Example 6 – safe subscript operator returning a reference', 'Lab 08 (Khalid) Task 3 – operator+= and friend <<', 'Lab 08 (Sajida) Example 9 – =='],
     scenario: 'A school cricket tournament plays six-over innings. The scorer records runs per over, adds extras (wides and no-balls) separately, and needs to know whether the two teams finished level.',
@@ -811,11 +811,11 @@ int main() {
       test('invalid-write', '0 0 0 0 0 0\n0 0 0 0 0 0\n2\nS A 7 50\nX A 3\n', 'Invalid over 7\nA: 0 0 0 0 0 0 | extras 3 | total 3\nB: 0 0 0 0 0 0 | extras 0 | total 0\nResult: not level', 3, true, 'Writing to an invalid over is safe'),
     ],
     rubric: [
-      { id: 'subscript-ref', criterion: 'operator[] returns int& (allows writing)', marks: 1, concept: 'operator-overloading', check: { type: 'regex', pattern: R`int\s*&\s*(Innings\s*::\s*)?operator\s*\[\s*\]\s*\(` }, feedbackFail: 'Return a reference: int& operator[](int over). Returning int would make team[over] = runs impossible.' },
-      { id: 'plus-eq', criterion: 'operator+= returns Innings& (return *this)', marks: 1, concept: 'operator-overloading', check: { type: 'all', checks: [{ type: 'regex', pattern: R`Innings\s*&\s*(Innings\s*::\s*)?operator\s*\+=\s*\(` }, { type: 'regex', pattern: R`return\s*\*\s*this` }] }, feedbackFail: 'Write Innings& operator+=(int r) { extras += r; return *this; }' },
-      { id: 'eq', criterion: 'operator== returns bool', marks: 1, concept: 'operator-overloading', check: { type: 'regex', pattern: R`bool\s+(Innings\s*::\s*)?operator\s*==\s*\(` }, feedbackFail: 'Write bool operator==(const Innings& other) const.' },
-      { id: 'out', criterion: 'friend operator<< returning ostream&', marks: 1, concept: 'operator-overloading', check: { type: 'regex', pattern: R`friend\s+(std::)?ostream\s*&\s*operator\s*<<` }, feedbackFail: 'Write friend ostream& operator<<(ostream&, const Innings&).' },
-      { id: 'private-runs', criterion: 'runs array is private', marks: 1, concept: 'encapsulation', check: { type: 'all', checks: [{ type: 'regex', pattern: R`int\s+runs\s*\[\s*6\s*\]` }, { type: 'not', check: { type: 'regex', pattern: R`public\s*:[^}]*?int\s+runs\s*\[` } }] }, feedbackFail: 'Keep int runs[6] private and give access through operator[].' },
+      { id: 'subscript-ref', criterion: 'operator[] returns int& (allows writing)', marks: 1, concept: 'lab08', check: { type: 'regex', pattern: R`int\s*&\s*(Innings\s*::\s*)?operator\s*\[\s*\]\s*\(` }, feedbackFail: 'Return a reference: int& operator[](int over). Returning int would make team[over] = runs impossible.' },
+      { id: 'plus-eq', criterion: 'operator+= returns Innings& (return *this)', marks: 1, concept: 'lab08', check: { type: 'all', checks: [{ type: 'regex', pattern: R`Innings\s*&\s*(Innings\s*::\s*)?operator\s*\+=\s*\(` }, { type: 'regex', pattern: R`return\s*\*\s*this` }] }, feedbackFail: 'Write Innings& operator+=(int r) { extras += r; return *this; }' },
+      { id: 'eq', criterion: 'operator== returns bool', marks: 1, concept: 'lab08', check: { type: 'regex', pattern: R`bool\s+(Innings\s*::\s*)?operator\s*==\s*\(` }, feedbackFail: 'Write bool operator==(const Innings& other) const.' },
+      { id: 'out', criterion: 'friend operator<< returning ostream&', marks: 1, concept: 'lab08', check: { type: 'regex', pattern: R`friend\s+(std::)?ostream\s*&\s*operator\s*<<` }, feedbackFail: 'Write friend ostream& operator<<(ostream&, const Innings&).' },
+      { id: 'private-runs', criterion: 'runs array is private', marks: 1, concept: 'lab02', check: { type: 'all', checks: [{ type: 'regex', pattern: R`int\s+runs\s*\[\s*6\s*\]` }, { type: 'not', check: { type: 'regex', pattern: R`public\s*:[^}]*?int\s+runs\s*\[` } }] }, feedbackFail: 'Keep int runs[6] private and give access through operator[].' },
     ],
     starterCode: R`#include <iostream>
 using namespace std;

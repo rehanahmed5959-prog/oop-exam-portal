@@ -1,7 +1,7 @@
 // Practice service: question selection, attempt recording, explicit solution reveal, mistakes.
 import { evaluate } from '../eval/index.js';
 import { publicView, redactResult, solutionView } from './bank.js';
-import { TOPIC_IDS, KINDS } from '../syllabus.js';
+import { TOPIC_IDS, KINDS, TRACK_IDS, KIND_TRACK, topicById } from '../syllabus.js';
 
 const now = () => new Date().toISOString();
 const err = (status, message) => Object.assign(new Error(message), { status });
@@ -22,10 +22,13 @@ export function validateAnswer(kind, answer) {
 export function createPracticeService(db, { bank, runner, ai }) {
   return {
     /** Pick the next question: unattempted first, then lowest-scored, never the same one twice in a row. */
-    async next(userId, { topic, kind, difficulty, category, exclude } = {}) {
+    async next(userId, { track, topic, kind, difficulty, category, exclude } = {}) {
+      if (track && !TRACK_IDS.includes(track)) throw err(400, 'Unknown track: choose lab or theory');
       if (topic && !TOPIC_IDS.includes(topic)) throw err(400, 'Unknown topic');
+      if (track && topic && topicById[topic].track !== track) throw err(400, 'That topic belongs to the other exam');
+      if (track && kind && KIND_TRACK[kind] !== track) throw err(400, 'That question type belongs to the other exam');
       if (kind && !KINDS.includes(kind)) throw err(400, 'Unknown kind');
-      const candidates = await bank.list({ topic, kind, difficulty, category });
+      const candidates = await bank.list({ track: track || (topic ? topicById[topic].track : undefined), topic, kind, difficulty, category });
       if (!candidates.length) return null;
       const stats = await db.all(`SELECT question_id, COUNT(*) AS n, MAX(score / max_score) AS best, MAX(created_at) AS last
         FROM attempts WHERE user_id = ? GROUP BY question_id`, [userId]);
@@ -80,7 +83,7 @@ export function createPracticeService(db, { bank, runner, ai }) {
       const rows = await db.all(`SELECT a.id, a.question_id, a.mode, a.exam_id, a.score, a.max_score, a.time_taken_sec, a.solution_revealed, a.created_at, q.title, q.kind, q.topics, q.difficulty
         FROM attempts a LEFT JOIN questions q ON q.id = a.question_id WHERE a.user_id = ? ${mode ? 'AND a.mode = ?' : ''} ORDER BY a.id DESC LIMIT ? OFFSET ?`,
       mode ? [userId, mode, Math.min(limit, 200), offset] : [userId, Math.min(limit, 200), offset]);
-      return rows.map((r) => ({ ...r, topics: r.topics ? JSON.parse(r.topics) : [] }));
+      return rows.map((r) => ({ ...r, track: KIND_TRACK[r.kind] || null, topics: r.topics ? JSON.parse(r.topics) : [] }));
     },
 
     async attempt(userId, attemptId) {
@@ -95,7 +98,7 @@ export function createPracticeService(db, { bank, runner, ai }) {
 
     /** Questions whose LATEST attempt is not full marks: the student's open mistakes, with concepts to revise. */
     async mistakes(userId) {
-      const rows = await db.all(`SELECT a.* FROM attempts a JOIN (SELECT question_id, MAX(id) AS mid FROM attempts WHERE user_id = ? GROUP BY question_id) l ON l.mid = a.id
+      const rows = await db.all(`SELECT a.* FROM attempts a JOIN (SELECT question_id, MAX(id) AS mid FROM attempts WHERE user_id = ? AND result NOT LIKE '%"kind":"unanswered"%' GROUP BY question_id) l ON l.mid = a.id
         WHERE a.score < a.max_score - 0.001 ORDER BY a.id DESC`, [userId]);
       const out = [];
       for (const a of rows) {
@@ -106,10 +109,11 @@ export function createPracticeService(db, { bank, runner, ai }) {
         const q = await bank.get(a.question_id, a.question_version);
         if (!q) continue;
         const result = JSON.parse(a.result);
+        if (result.pending) continue; // awaiting re-marking after a service failure: not a mistake
         const failed = (result.items || []).filter((i) => !i.ok && i.max > 0);
         const tries = await db.get('SELECT COUNT(*) AS n FROM attempts WHERE user_id = ? AND question_id = ?', [userId, a.question_id]);
         out.push({
-          attemptId: a.id, questionId: q.id, title: q.title, kind: q.kind, topics: q.topics, difficulty: q.difficulty, mode: a.mode,
+          attemptId: a.id, questionId: q.id, title: q.title, kind: q.kind, track: KIND_TRACK[q.kind], topics: q.topics, difficulty: q.difficulty, mode: a.mode,
           score: a.score, maxScore: a.max_score, attempts: tries.n, createdAt: a.created_at,
           concepts: [...new Set(failed.map((i) => i.concept).filter(Boolean))],
           issues: failed.slice(0, 4).map((i) => (q.kind === 'short' || q.kind === 'mcq' ? `Lost ${i.max - i.marks} mark(s)` : i.label)),

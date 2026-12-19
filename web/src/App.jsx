@@ -13,6 +13,7 @@ import ExamResult from './pages/ExamResult.jsx';
 import Mistakes from './pages/Mistakes.jsx';
 import History, { AttemptDetail } from './pages/History.jsx';
 import Bank from './pages/Bank.jsx';
+import CompilerAdmin from './pages/CompilerAdmin.jsx';
 
 const NAV = [
   ['/', 'Dashboard'],
@@ -39,6 +40,7 @@ function routeFor(path) {
     ['/history', () => <History />],
     ['/attempts/:id', (p) => <AttemptDetail id={p.id} />],
     ['/bank', () => <Bank />],
+    ['/admin/compiler', () => <CompilerAdmin />],
   ];
   for (const [pattern, render] of routes) {
     const p = match(pattern, path === '' ? '/' : path);
@@ -90,7 +92,7 @@ export default function App() {
   const examRoom = match('/exams/:id', route.path);
   if (examRoom) return <AppContext.Provider value={ctx}><ExamRoom id={examRoom.id} /></AppContext.Provider>;
 
-  const nav = user.role === 'instructor' ? [...NAV, ['/bank', 'Question bank']] : NAV;
+  const nav = user.role === 'instructor' ? [...NAV, ['/bank', 'Question bank'], ['/admin/compiler', 'Compiler service']] : NAV;
   const isCurrent = (to) => (to === '/' ? route.path === '/' : route.path === to || route.path.startsWith(to + '/'));
 
   return (

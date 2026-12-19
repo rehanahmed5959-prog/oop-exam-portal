@@ -1,13 +1,15 @@
 // Output-prediction questions. Every expectedOutput is verified by compiling and running the program (validator: output-verified).
 const R = String.raw;
 const C = '2026-12-19';
+// Multi-topic programs are filed under the mixed-topic category.
+const MIXED = new Set(['OUT-MIX-01', 'OUT-HID-01']);
 const out = (id, difficulty, topics, marks, title, sources, code, expectedOutput, explanation) => ({
-  id, version: 1, kind: 'output', category: 'output', difficulty, topics, marks, createdAt: C, origin: 'curated',
+  id, version: 1, kind: 'output', category: MIXED.has(id) ? 'mixed' : 'output', difficulty, topics, marks, createdAt: C, origin: 'curated',
   title, sources, prompt: 'Write the exact output of this program. If a line is empty, leave it empty.', code, expectedOutput, explanation,
 });
 
 export default [
-  out('OUT-OVR-01', 'intermediate', ['overriding'], 4, 'Virtual, non-virtual and sliced calls',
+  out('OUT-OVR-01', 'intermediate', ['polymorphism'], 4, 'Virtual, non-virtual and sliced calls',
     ['Lab 06 – upcasting and virtual functions', 'Lab 07 Part B – v-tables'],
     R`#include <iostream>
 using namespace std;
@@ -38,7 +40,7 @@ int main() {
 `,
     'Animal Woof\nAnimal Woof\nDog Woof\nAnimal ...',
     'name() is not virtual, so through Animal* and Animal& the static type decides (Animal). sound() is virtual, so the dynamic type decides (Dog). Animal a = d copies only the Animal part (slicing): a is a real Animal, so both calls use Animal versions.'),
-  out('OUT-OVR-02', 'intermediate', ['overriding', 'dynamic-memory'], 4, 'Construction and destruction order',
+  out('OUT-OVR-02', 'intermediate', ['ctor-dtor', 'inheritance', 'polymorphism'], 4, 'Construction and destruction order',
     ['Lab 05 – constructor/destructor order in inheritance', 'Polymorphism lecture – virtual destructors'],
     R`#include <iostream>
 using namespace std;
@@ -71,7 +73,7 @@ int main() {
 `,
     'B+ M+ T+\nT- M- B-\nB+ M+\nM- B-',
     'Constructors run from base to derived; destructors in the reverse order. Because ~Base() is virtual, delete p runs ~Top, ~Mid, ~Base. The local m is destroyed when main returns, after the last endl, so its line has no newline.'),
-  out('OUT-HID-01', 'advanced', ['method-hiding', 'function-overloading'], 4, 'Hidden overloads and qualified calls',
+  out('OUT-HID-01', 'advanced', ['polymorphism', 'inheritance'], 4, 'Hidden overloads and qualified calls',
     ['Lab 06 Part B – method hiding', 'week 4 lecture – name hiding'],
     R`#include <iostream>
 using namespace std;
@@ -99,7 +101,7 @@ int main() {
 `,
     'fancy 3\nfancy 2.5\nint 3\ndouble 2.5',
     'Fancy::print(double) hides BOTH Printer::print overloads, so f.print(3) converts 3 to double and calls Fancy\'s version. f.Printer::print(3) explicitly selects the base class and its int overload. Through Printer& the base functions are visible and they are not virtual, so Printer::print(double) runs.'),
-  out('OUT-FOV-01', 'intermediate', ['function-overloading'], 4, 'Choosing the overload',
+  out('OUT-FOV-01', 'intermediate', ['polymorphism'], 4, 'Choosing the overload',
     ['Lab 06 Part A – function overloading'],
     R`#include <iostream>
 using namespace std;
@@ -123,7 +125,7 @@ int main() {
 `,
     'int:7\ndouble:7\nchar:7\ntext:7\npair:7,8\ndouble:7.5\nint:1',
     '7 is int, 7.0 is double (printed as 7 by default), \'7\' is char, "7" is const char*. A float is promoted to double, and bool is promoted to int (true → 1).'),
-  out('OUT-TPL-01', 'intermediate', ['templates'], 4, 'Function template deduction',
+  out('OUT-TPL-01', 'intermediate', ['memory-templates'], 4, 'Function template deduction',
     ['Lab 09 – function templates', 'week 10 part 2 lecture'],
     R`#include <iostream>
 #include <string>
@@ -147,7 +149,7 @@ int main() {
 `,
     '8\n2.5\n4\nabab\n1|x\n3|4',
     'T is deduced from the argument. twice<int>(2.9) forces T = int, so 2.9 becomes 2 and the result is 4. For strings, + concatenates. showPair<double, int>(3, 4.7) converts 3 to double (printed 3) and 4.7 to int (4).'),
-  out('OUT-TPL-02', 'easy', ['templates'], 3, 'One class template, three types',
+  out('OUT-TPL-02', 'easy', ['memory-templates'], 3, 'One class template, three types',
     ['Lab 09 – class templates'],
     R`#include <iostream>
 #include <string>
@@ -234,7 +236,7 @@ int main() {
 `,
     '(7,0)\n1\n(3,6) 1',
     'Overloading does not change precedence: * before +, + before ==. b*2 = (6,−2), a + (6,−2) = (7,0). a + b = (4,1), which equals Vec(4,1) → true prints 1. d = (1,2)+(1,2)+(1,2) = (3,6) = a*3.'),
-  out('OUT-DMA-01', 'exam', ['dynamic-memory'], 5, 'Copy constructor, assignment and destructor calls',
+  out('OUT-DMA-01', 'exam', ['copying', 'ctor-dtor'], 5, 'Copy constructor, assignment and destructor calls',
     ['Lab 12 – Rule of Three (copy constructor, copy assignment)', 'Copy_Shallow_Deep lecture'],
     R`#include <iostream>
 using namespace std;
@@ -283,7 +285,7 @@ int main() {
 `,
     'ctor 3\ncopy 3\ncopy 3\nsum 6\ndtor 3\nctor 2\nassign 3\n6 105 105\ndtor 3\ndtor 3\ndtor 3',
     'Buffer b = a is initialisation → copy constructor. Passing by value to report() makes another copy, destroyed when report returns. c = b is assignment to an existing object → operator=. The deep copies mean b\'s change does not affect a. Locals are destroyed in reverse order (c, b, a), all of size 3 by then.'),
-  out('OUT-DMA-02', 'easy', ['dynamic-memory'], 3, 'Pointers into dynamic memory',
+  out('OUT-DMA-02', 'easy', ['memory-templates'], 3, 'Pointers into dynamic memory',
     ['Lab 09 – new/delete, pointer arithmetic'],
     R`#include <iostream>
 using namespace std;
@@ -308,7 +310,7 @@ int main() {
 `,
     '7\n4 8\n2,4,6,14\n1',
     'p and q point to the same int, so *q += 3 changes *p to 7. r points at arr[1], so r[2] is arr[3] = 8. arr[3] becomes 7 × 2 = 14.'),
-  out('OUT-DMA-03', 'intermediate', ['dynamic-memory'], 4, 'new[] / delete[] with objects',
+  out('OUT-DMA-03', 'intermediate', ['memory-templates'], 4, 'new[] / delete[] with objects',
     ['Lab 09 – dynamic arrays of objects', 'Lab 03 – constructors and destructors'],
     R`#include <iostream>
 using namespace std;
@@ -334,7 +336,7 @@ int main() {
 `,
     'make 1\nmake 2\nmake 3\nmake 4\nfree 1\nfree 4\nfree 3\nfree 2\nmake 5\nend\nfree 5',
     'new Cell[3] constructs three objects in order. delete[] destroys array elements in REVERSE order (4, 3, 2). The local object is destroyed when main ends, after "end".'),
-  out('OUT-EXC-01', 'advanced', ['exception-handling'], 5, 'Stack unwinding',
+  out('OUT-EXC-01', 'advanced', ['exceptions'], 5, 'Stack unwinding',
     ['Lab 12 – stack unwinding', 'Exception_Handling lecture'],
     R`#include <iostream>
 #include <stdexcept>
@@ -374,7 +376,7 @@ int main() {
 `,
     'open L1\nopen L2\nL2 done\nclose L2\nL1 done\nclose L1\nopen L1\nopen L2\nclose L2\nclose L1\ncaught negative\nend',
     'When level2 throws, the remaining statements are skipped, and the destructors of local objects run while the stack unwinds (L2, then L1) BEFORE the catch block executes.'),
-  out('OUT-EXC-02', 'exam', ['exception-handling'], 5, 'Rethrow and handler selection',
+  out('OUT-EXC-02', 'exam', ['exceptions'], 5, 'Rethrow and handler selection',
     ['Lab 12 – standard exception hierarchy, rethrow, catch(...)'],
     R`#include <iostream>
 #include <stdexcept>
@@ -409,7 +411,7 @@ int main() {
 `,
     'ok\ninner range\nlogic range\nunknown\ngeneral runtime',
     'throw; rethrows the same out_of_range object, which is a logic_error. 42 is an int, matched only by catch(...). runtime_error is not a logic_error, so the exception handler catches it.'),
-  out('OUT-ABS-01', 'intermediate', ['abstract-classes', 'overriding'], 4, 'Abstract payroll',
+  out('OUT-ABS-01', 'intermediate', ['abstract-classes', 'polymorphism'], 4, 'Abstract payroll',
     ['Lab 08 – abstract classes', 'Week 9 lecture – pure virtual functions'],
     R`#include <iostream>
 #include <string>
@@ -457,7 +459,7 @@ int main() {
 `,
     'Ana: 50000\nBen: 4750\nCyd: 2505\nTotal 57255',
     'slip() is defined once in the abstract base but calls the pure virtual pay(), which dispatches to each derived class. Ben: 40 × 100 + 5 × 150 = 4750. Cyd: 10 × 250.5 = 2505.'),
-  out('OUT-ENC-01', 'intermediate', ['encapsulation'], 4, 'Validated setters and a static counter',
+  out('OUT-ENC-01', 'intermediate', ['access-static'], 4, 'Validated setters and a static counter',
     ['Encapsulation_in_CPP lecture – validation in setters', 'Lab 03 – static members'],
     R`#include <iostream>
 using namespace std;
@@ -489,7 +491,7 @@ int main() {
 `,
     '1 750\n2 0\n2 0\n2',
     'The constructor clamps a negative price to 0 and setPrice ignores prices below 100. Ticket c(b) uses the compiler-generated copy constructor, which copies number and price and does NOT run the Ticket(double) constructor, so issued stays 2.'),
-  out('OUT-MIX-01', 'exam', ['abstract-classes', 'operator-overloading', 'templates'], 5, 'Templates meet polymorphism',
+  out('OUT-MIX-01', 'exam', ['abstract-classes', 'operator-overloading', 'memory-templates'], 5, 'Templates meet polymorphism',
     ['Lab 08 – abstract classes and operators', 'Lab 09 – function templates'],
     R`#include <iostream>
 #include <string>

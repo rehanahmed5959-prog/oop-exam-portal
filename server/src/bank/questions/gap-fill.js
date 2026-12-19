@@ -6,8 +6,8 @@ const C = '2026-12-19';
 
 export default [
   {
-    id: "PRG-ENC-03", version: 1, kind: 'programming', category: "code-writing", difficulty: "intermediate",
-    topics: ["encapsulation", "function-overloading"], marks: 10, createdAt: C, origin: 'curated',
+    id: "PRG-ENC-03", version: 1, kind: 'programming', category: "mixed", difficulty: "intermediate",
+    topics: ['lab02', 'lab06'], marks: 10, createdAt: C, origin: 'curated',
     title: "Gym Membership Credits",
     sources: ["Lab 02 – access specifiers, getters/setters and data hiding", "Lab 06 – polymorphism: function overloading, overriding, method hiding (overloaded member functions)"],
     scenario: "A gym sells class credits. Members book classes with their credits, and the balance must never be changed directly from outside the class or become negative. Bookings come in three forms: a single class, several sessions of the same class, or several sessions at peak time (double price).",
@@ -28,9 +28,9 @@ export default [
       test("negative-values", "Chen -7 4\nB yoga\nT -5\nT 3\nP hiit 1\n", "Chen cannot book yoga\nCredits: 0\nCredits: 3\nChen booked hiit (-2)\nRemaining: 1", 2, true, "Negative start balance and top-up"),
     ],
     rubric: [
-      { id: 'private', criterion: 'credits is a private data member', marks: 1.5, concept: 'encapsulation', check: { type: 'regex', pattern: R`private\s*:[^}]*?\bint\s+credits\b|class\s+Member\s*\{[^}]*?\bint\s+credits\b` }, feedbackFail: 'Declare credits in the private section of Member so only member functions can change it.' },
-      { id: 'overloads', criterion: 'Three overloaded book functions', marks: 1.5, concept: 'function-overloading', check: { type: 'count', pattern: R`\bbool\s+(Member\s*::\s*)?book\s*\(`, min: 3 }, feedbackFail: 'Write three functions all named book with different parameter lists: (string), (string, int), (string, int, bool).' },
-      { id: 'const-getter', criterion: 'getCredits() is a const member function', marks: 1, concept: 'encapsulation', check: { type: 'regex', pattern: R`getCredits\s*\(\s*\)\s*const` }, feedbackFail: 'A getter does not change the object, so declare it int getCredits() const.' },
+      { id: 'private', criterion: 'credits is a private data member', marks: 1.5, concept: 'lab02', check: { type: 'regex', pattern: R`private\s*:[^}]*?\bint\s+credits\b|class\s+Member\s*\{[^}]*?\bint\s+credits\b` }, feedbackFail: 'Declare credits in the private section of Member so only member functions can change it.' },
+      { id: 'overloads', criterion: 'Three overloaded book functions', marks: 1.5, concept: 'lab06', check: { type: 'count', pattern: R`\bbool\s+(Member\s*::\s*)?book\s*\(`, min: 3 }, feedbackFail: 'Write three functions all named book with different parameter lists: (string), (string, int), (string, int, bool).' },
+      { id: 'const-getter', criterion: 'getCredits() is a const member function', marks: 1, concept: 'lab02', check: { type: 'regex', pattern: R`getCredits\s*\(\s*\)\s*const` }, feedbackFail: 'A getter does not change the object, so declare it int getCredits() const.' },
     ],
     starterCode: R`#include <iostream>
 #include <string>
@@ -101,7 +101,7 @@ int main() {
   },
   {
     id: "PRG-TPL-04", version: 1, kind: 'programming', category: "code-writing", difficulty: "advanced",
-    topics: ["templates", "exception-handling", "dynamic-memory"], marks: 12, createdAt: C, origin: 'curated',
+    topics: ['lab09', 'lab12'], marks: 12, createdAt: C, origin: 'curated',
     title: "Print Spooler – A Generic Bounded Queue",
     sources: ["Lab 09 – dynamic memory and templates (class templates, dynamic arrays)", "Lab 12 – copy semantics (Rule of Three) and exception handling (throwing and catching standard exceptions)"],
     scenario: "A print spooler holds a limited number of waiting jobs. Some deployments queue job numbers (int), others queue document names (string), so the queue must be a class template. When the queue is full or empty, the queue reports the problem with an exception instead of printing anything itself.",
@@ -123,10 +123,10 @@ int main() {
       test("capacity-one", "i 1 6\n-\n?\n+ 7\n+ 8\n-\n+ 9\n", "error: queue empty\nerror: queue empty\nerror: queue full\npop 7\nsize 1", 2, true, "Capacity 1"),
     ],
     rubric: [
-      { id: 'class-template', criterion: 'BoundedQueue is a class template', marks: 1, concept: 'templates', check: { type: 'regex', pattern: R`template\s*<\s*(typename|class)\s+\w+\s*>\s*class\s+BoundedQueue` }, feedbackFail: 'Declare template <typename T> class BoundedQueue so the same code works for int and string.' },
-      { id: 'throws', criterion: 'Throws overflow_error and underflow_error', marks: 1, concept: 'exception-handling', check: { type: 'all', checks: [{ type: 'regex', pattern: R`throw\s+(std\s*::\s*)?overflow_error` }, { type: 'regex', pattern: R`throw\s+(std\s*::\s*)?underflow_error` }] }, feedbackFail: 'Signal a full queue with throw overflow_error("queue full") and an empty queue with throw underflow_error("queue empty").' },
-      { id: 'catch-ref', criterion: 'Exceptions caught by reference', marks: 1, concept: 'exception-handling', check: { type: 'regex', pattern: R`catch\s*\(\s*(const\s+)?[\w:]+\s*&` }, feedbackFail: 'Catch by reference, for example catch (const exception& e), to avoid slicing and copying.' },
-      { id: 'memory', criterion: 'Array freed with delete[]; no leaks (AddressSanitizer)', marks: 1, concept: 'dynamic-memory', check: { type: 'memory' }, feedbackFail: 'Free the array in the destructor with delete[] items;' },
+      { id: 'class-template', criterion: 'BoundedQueue is a class template', marks: 1, concept: 'lab09', check: { type: 'regex', pattern: R`template\s*<\s*(typename|class)\s+\w+\s*>\s*class\s+BoundedQueue` }, feedbackFail: 'Declare template <typename T> class BoundedQueue so the same code works for int and string.' },
+      { id: 'throws', criterion: 'Throws overflow_error and underflow_error', marks: 1, concept: 'lab12', check: { type: 'all', checks: [{ type: 'regex', pattern: R`throw\s+(std\s*::\s*)?overflow_error` }, { type: 'regex', pattern: R`throw\s+(std\s*::\s*)?underflow_error` }] }, feedbackFail: 'Signal a full queue with throw overflow_error("queue full") and an empty queue with throw underflow_error("queue empty").' },
+      { id: 'catch-ref', criterion: 'Exceptions caught by reference', marks: 1, concept: 'lab12', check: { type: 'regex', pattern: R`catch\s*\(\s*(const\s+)?[\w:]+\s*&` }, feedbackFail: 'Catch by reference, for example catch (const exception& e), to avoid slicing and copying.' },
+      { id: 'memory', criterion: 'Array freed with delete[]; no leaks (AddressSanitizer)', marks: 1, concept: 'lab09', check: { type: 'memory' }, feedbackFail: 'Free the array in the destructor with delete[] items;' },
     ],
     starterCode: R`#include <iostream>
 #include <string>
@@ -201,7 +201,7 @@ int main() {
   },
   {
     id: "PRG-ABS-04", version: 1, kind: 'programming', category: "code-writing", difficulty: "exam",
-    topics: ["abstract-classes", "overriding", "dynamic-memory"], marks: 20, createdAt: C, origin: 'curated',
+    topics: ['lab07', 'lab06', 'lab09'], marks: 20, createdAt: C, origin: 'curated',
     title: "Adventure Gear Rentals",
     sources: ["Lab 08 – abstract classes and operator overloading (pure virtual functions, abstract base classes)", "Lab 06 – polymorphism: function overloading, overriding, method hiding (overriding through base-class pointers)", "Lab 09 – dynamic memory and templates (arrays of pointers created with new)"],
     scenario: "An outdoor shop rents cameras, drones and tents. Every rental has an id and a number of days, but each kind of item is priced differently. The shop wants one list of rentals, processed through base-class pointers, that prints an invoice line for each item, the total and the most expensive rental.",
@@ -224,12 +224,12 @@ int main() {
       test("empty", "0\n", "Total: Rs 0\nMost expensive: none", 2, true, "No rentals"),
     ],
     rubric: [
-      { id: 'pure-virtual', criterion: 'Rental declares pure virtual cost() and type()', marks: 2, concept: 'abstract-classes', check: { type: 'count', pattern: R`virtual\s+[\w:]+\s+(cost|type)\s*\(\s*\)\s*const\s*=\s*0`, min: 2 }, feedbackFail: 'Make Rental abstract: virtual int cost() const = 0; virtual string type() const = 0;' },
-      { id: 'three-derived', criterion: 'Camera, Drone and Tent inherit publicly from Rental', marks: 1.5, concept: 'abstract-classes', check: { type: 'count', pattern: R`:\s*public\s+Rental\b`, min: 3 }, feedbackFail: 'Each item class derives from the abstract base: class Drone : public Rental.' },
-      { id: 'override', criterion: 'Derived classes use override', marks: 1.5, concept: 'overriding', check: { type: 'count', pattern: R`\)\s*const\s*override`, min: 6 }, feedbackFail: 'Mark every redefinition of cost() and type() with override so the compiler checks the signature.' },
-      { id: 'virtual-dtor', criterion: 'Virtual destructor in Rental', marks: 1.5, concept: 'overriding', check: { type: 'regex', pattern: R`virtual\s+~\s*Rental` }, feedbackFail: 'Objects are deleted through Rental*, so the base destructor must be virtual.' },
-      { id: 'pointer-array', criterion: 'Rentals stored in a dynamic array of Rental pointers', marks: 0.5, concept: 'dynamic-memory', check: { type: 'regex', pattern: R`new\s+Rental\s*\*\s*\[` }, feedbackFail: 'Create the list with Rental** list = new Rental*[n];' },
-      { id: 'memory', criterion: 'Every object and the array freed (AddressSanitizer)', marks: 2, concept: 'dynamic-memory', check: { type: 'memory' }, feedbackFail: 'delete each list[i], then delete[] list.' },
+      { id: 'pure-virtual', criterion: 'Rental declares pure virtual cost() and type()', marks: 2, concept: 'lab07', check: { type: 'count', pattern: R`virtual\s+[\w:]+\s+(cost|type)\s*\(\s*\)\s*const\s*=\s*0`, min: 2 }, feedbackFail: 'Make Rental abstract: virtual int cost() const = 0; virtual string type() const = 0;' },
+      { id: 'three-derived', criterion: 'Camera, Drone and Tent inherit publicly from Rental', marks: 1.5, concept: 'lab12', check: { type: 'count', pattern: R`:\s*public\s+Rental\b`, min: 3 }, feedbackFail: 'Each item class derives from the abstract base: class Drone : public Rental.' },
+      { id: 'override', criterion: 'Derived classes use override', marks: 1.5, concept: 'lab06', check: { type: 'count', pattern: R`\)\s*const\s*override`, min: 6 }, feedbackFail: 'Mark every redefinition of cost() and type() with override so the compiler checks the signature.' },
+      { id: 'virtual-dtor', criterion: 'Virtual destructor in Rental', marks: 1.5, concept: 'lab06', check: { type: 'regex', pattern: R`virtual\s+~\s*Rental` }, feedbackFail: 'Objects are deleted through Rental*, so the base destructor must be virtual.' },
+      { id: 'pointer-array', criterion: 'Rentals stored in a dynamic array of Rental pointers', marks: 0.5, concept: 'lab09', check: { type: 'regex', pattern: R`new\s+Rental\s*\*\s*\[` }, feedbackFail: 'Create the list with Rental** list = new Rental*[n];' },
+      { id: 'memory', criterion: 'Every object and the array freed (AddressSanitizer)', marks: 2, concept: 'lab09', check: { type: 'memory' }, feedbackFail: 'delete each list[i], then delete[] list.' },
     ],
     starterCode: R`#include <iostream>
 #include <string>
@@ -309,7 +309,7 @@ int main() {
   },
   {
     id: "PRG-MIX-03", version: 1, kind: 'programming', category: "debugging", difficulty: "exam",
-    topics: ["overriding", "dynamic-memory", "exception-handling"], marks: 20, createdAt: C, origin: 'curated',
+    topics: ['lab07', 'lab12', 'lab09'], marks: 20, createdAt: C, origin: 'curated',
     title: "City Hospital Ward – Find the Four Bugs",
     sources: ["Lab 06 – polymorphism: function overloading, overriding, method hiding (virtual functions and base-class pointers)", "Lab 12 – copy semantics (Rule of Three) and exception handling (shallow vs deep copy, order of catch blocks)", "Polymorphism lecture – virtual destructors"],
     scenario: "A hospital program prints patient bills and manages the bed list of a ward. It compiles, but the bills of ICU patients are wrong, a full ward is reported with the wrong message, changing the night-shift copy of the ward also changes the day ward, and the program crashes when it ends. There are exactly four bugs.",
@@ -331,11 +331,11 @@ int main() {
       test("copy", "0\n3 3\nD x\nA y\nA z\n", "Total: Rs 0\nError: x not found\nAdmitted y\nAdmitted z\nDay: y z\nNight: y* z*", 3, true, "Copy of the ward"),
     ],
     rubric: [
-      { id: 'virtual-bill', criterion: 'bill() is virtual in Patient', marks: 2, concept: 'overriding', check: { type: 'regex', pattern: R`virtual\s+int\s+bill\s*\(` }, feedbackFail: 'Without virtual, p->bill() is chosen by the pointer type (Patient), so ICU patients were billed as general patients.' },
-      { id: 'virtual-dtor', criterion: 'Patient has a virtual destructor', marks: 2, concept: 'dynamic-memory', check: { type: 'regex', pattern: R`virtual\s+~\s*Patient` }, feedbackFail: 'delete patients[i] on a Patient* only runs ~ICUPatient() if ~Patient() is virtual; otherwise monitorHours leaks.' },
-      { id: 'copy-ctor', criterion: 'Ward has a deep copy constructor', marks: 1.5, concept: 'dynamic-memory', check: { type: 'all', checks: [{ type: 'regex', pattern: R`Ward\s*\(\s*const\s+Ward\s*&` }, { type: 'count', pattern: R`new\s+string\s*\[`, min: 2 }] }, feedbackFail: 'The default copy constructor copies only the beds pointer, so both wards share one array and it is deleted twice. Write Ward(const Ward& other) that allocates its own array.' },
-      { id: 'catch-order', criterion: 'out_of_range is caught before exception', marks: 0.5, concept: 'exception-handling', check: { type: 'regex', pattern: R`catch\s*\(\s*const\s+(std\s*::\s*)?out_of_range\s*&[\s\S]*catch\s*\(\s*const\s+(std\s*::\s*)?exception\s*&` }, feedbackFail: 'Handlers are tried in order and catch (const exception&) matches every standard exception, so put the derived out_of_range handler first.' },
-      { id: 'memory', criterion: 'No leaks or double deletes (AddressSanitizer)', marks: 2, concept: 'dynamic-memory', check: { type: 'memory' }, feedbackFail: 'Check the virtual destructor and the Ward copy: each array must be freed exactly once.' },
+      { id: 'virtual-bill', criterion: 'bill() is virtual in Patient', marks: 2, concept: 'lab06', check: { type: 'regex', pattern: R`virtual\s+int\s+bill\s*\(` }, feedbackFail: 'Without virtual, p->bill() is chosen by the pointer type (Patient), so ICU patients were billed as general patients.' },
+      { id: 'virtual-dtor', criterion: 'Patient has a virtual destructor', marks: 2, concept: 'lab09', check: { type: 'regex', pattern: R`virtual\s+~\s*Patient` }, feedbackFail: 'delete patients[i] on a Patient* only runs ~ICUPatient() if ~Patient() is virtual; otherwise monitorHours leaks.' },
+      { id: 'copy-ctor', criterion: 'Ward has a deep copy constructor', marks: 1.5, concept: 'lab12', check: { type: 'all', checks: [{ type: 'regex', pattern: R`Ward\s*\(\s*const\s+Ward\s*&` }, { type: 'count', pattern: R`new\s+string\s*\[`, min: 2 }] }, feedbackFail: 'The default copy constructor copies only the beds pointer, so both wards share one array and it is deleted twice. Write Ward(const Ward& other) that allocates its own array.' },
+      { id: 'catch-order', criterion: 'out_of_range is caught before exception', marks: 0.5, concept: 'lab12', check: { type: 'regex', pattern: R`catch\s*\(\s*const\s+(std\s*::\s*)?out_of_range\s*&[\s\S]*catch\s*\(\s*const\s+(std\s*::\s*)?exception\s*&` }, feedbackFail: 'Handlers are tried in order and catch (const exception&) matches every standard exception, so put the derived out_of_range handler first.' },
+      { id: 'memory', criterion: 'No leaks or double deletes (AddressSanitizer)', marks: 2, concept: 'lab09', check: { type: 'memory' }, feedbackFail: 'Check the virtual destructor and the Ward copy: each array must be freed exactly once.' },
     ],
     starterCode: R`#include <iostream>
 #include <string>
@@ -574,7 +574,7 @@ int main() {
   },
   {
     id: "PRG-FOV-03", version: 1, kind: 'programming', category: "completion", difficulty: "easy",
-    topics: ["function-overloading"], marks: 8, createdAt: C, origin: 'curated',
+    topics: ['lab06'], marks: 8, createdAt: C, origin: 'curated',
     title: "Paint Estimator – Complete the Overloads",
     sources: ["Lab 06 – polymorphism: function overloading, overriding, method hiding (overloading by number and type of parameters)"],
     scenario: "A paint shop estimates how much paint a customer needs. Walls are square (one side given), rectangular (width and height) or rectangular with windows. main() already calls one function name, paintArea, for all three cases; the functions themselves are missing.",
@@ -593,8 +593,8 @@ int main() {
       test("exact-litre", "1\nR 10 1\n", "Wall 1: 10 m2\nTotal: 10 m2, 1 litre(s)", 2, true, "Area that needs exactly one litre"),
     ],
     rubric: [
-      { id: 'three-overloads', criterion: 'Three functions named paintArea', marks: 1.5, concept: 'function-overloading', check: { type: 'count', pattern: R`double\s+paintArea\s*\([^)]*\)\s*\{`, min: 3 }, feedbackFail: 'Define paintArea three times with different parameter lists: (double), (double, double), (double, double, int).' },
-      { id: 'litres', criterion: 'litres() rounds up', marks: 0.5, concept: 'function-overloading', check: { type: 'regex', pattern: R`ceil\s*\(|\+\s*9\s*\)\s*/\s*10|%\s*10` }, feedbackFail: 'Round up, for example (int)ceil(area / 10.0).' },
+      { id: 'three-overloads', criterion: 'Three functions named paintArea', marks: 1.5, concept: 'lab12', check: { type: 'count', pattern: R`double\s+paintArea\s*\([^)]*\)\s*\{`, min: 3 }, feedbackFail: 'Define paintArea three times with different parameter lists: (double), (double, double), (double, double, int).' },
+      { id: 'litres', criterion: 'litres() rounds up', marks: 0.5, concept: 'lab06', check: { type: 'regex', pattern: R`ceil\s*\(|\+\s*9\s*\)\s*/\s*10|%\s*10` }, feedbackFail: 'Round up, for example (int)ceil(area / 10.0).' },
     ],
     starterCode: R`#include <iostream>
 #include <cmath>
@@ -653,7 +653,7 @@ int main() {
   },
   {
     id: "PRG-TPL-05", version: 1, kind: 'programming', category: "completion", difficulty: "exam",
-    topics: ["templates", "operator-overloading", "exception-handling", "dynamic-memory"], marks: 20, createdAt: C, origin: 'curated',
+    topics: ['lab09', 'lab08', 'lab12'], marks: 20, createdAt: C, origin: 'curated',
     title: "Vec<T> – Complete a Safe Generic Vector",
     sources: ["Lab 09 – dynamic memory and templates (class templates)", "Lab 08 – abstract classes and operator overloading (overloading [], +, ==, <<)", "Lab 12 – copy semantics (Rule of Three) and exception handling (Rule of Three, standard exceptions)"],
     scenario: "A physics lab needs small vectors of int and double values that can be added, compared and printed, and that refuse invalid sizes and indices instead of silently reading the wrong memory. The data members and main() of the class template Vec<T> are written; the member functions are missing.",
@@ -677,12 +677,12 @@ int main() {
       test("invalid-second", "d\n1\n0.5\n-2\n", "error: size must be positive", 1, true, "Invalid size of the second vector"),
     ],
     rubric: [
-      { id: 'subscript', criterion: 'operator[] in non-const and const versions', marks: 2, concept: 'operator-overloading', check: { type: 'all', checks: [{ type: 'regex', pattern: R`T\s*&\s*operator\s*\[\s*\]\s*\(\s*int\s+\w+\s*\)\s*\{` }, { type: 'regex', pattern: R`const\s+T\s*&\s*operator\s*\[\s*\]\s*\(\s*int\s+\w+\s*\)\s*const` }] }, feedbackFail: 'Write T& operator[](int i) for writing and const T& operator[](int i) const for reading a const Vec.' },
-      { id: 'throws', criterion: 'Throws out_of_range and invalid_argument', marks: 2, concept: 'exception-handling', check: { type: 'all', checks: [{ type: 'regex', pattern: R`throw\s+(std\s*::\s*)?out_of_range` }, { type: 'regex', pattern: R`throw\s+(std\s*::\s*)?invalid_argument` }] }, feedbackFail: 'Throw out_of_range for a bad index and invalid_argument for a bad size or a size mismatch.' },
-      { id: 'copy-ctor', criterion: 'Deep copy constructor', marks: 1, concept: 'dynamic-memory', check: { type: 'all', checks: [{ type: 'regex', pattern: R`Vec\s*\(\s*const\s+Vec\s*(<\s*T\s*>)?\s*&` }, { type: 'count', pattern: R`new\s+T\s*\[`, min: 2 }] }, feedbackFail: 'Vec(const Vec& other) must allocate a new array and copy each element.' },
-      { id: 'assign', criterion: 'operator= checks self-assignment and returns *this', marks: 1.5, concept: 'operator-overloading', check: { type: 'all', checks: [{ type: 'regex', pattern: R`Vec\s*(<\s*T\s*>)?\s*&\s*operator\s*=\s*\(\s*const\s+Vec` }, { type: 'regex', pattern: R`this\s*==\s*&\s*\w+|&\s*\w+\s*==\s*this` }, { type: 'regex', pattern: R`return\s*\*\s*this` }] }, feedbackFail: 'Vec& operator=(const Vec& other) { if (this == &other) return *this; ... return *this; }' },
-      { id: 'stream', criterion: 'friend operator<< returns the stream', marks: 1, concept: 'operator-overloading', check: { type: 'regex', pattern: R`friend\s+(std\s*::\s*)?ostream\s*&\s*operator\s*<<` }, feedbackFail: 'friend ostream& operator<<(ostream& out, const Vec& v) { ...; return out; }' },
-      { id: 'memory', criterion: 'No leaks or double deletes (AddressSanitizer)', marks: 2.5, concept: 'dynamic-memory', check: { type: 'memory' }, feedbackFail: 'Free the array in the destructor and the old array in operator=, and never let two Vec objects share one array.' },
+      { id: 'subscript', criterion: 'operator[] in non-const and const versions', marks: 2, concept: 'lab08', check: { type: 'all', checks: [{ type: 'regex', pattern: R`T\s*&\s*operator\s*\[\s*\]\s*\(\s*int\s+\w+\s*\)\s*\{` }, { type: 'regex', pattern: R`const\s+T\s*&\s*operator\s*\[\s*\]\s*\(\s*int\s+\w+\s*\)\s*const` }] }, feedbackFail: 'Write T& operator[](int i) for writing and const T& operator[](int i) const for reading a const Vec.' },
+      { id: 'throws', criterion: 'Throws out_of_range and invalid_argument', marks: 2, concept: 'lab12', check: { type: 'all', checks: [{ type: 'regex', pattern: R`throw\s+(std\s*::\s*)?out_of_range` }, { type: 'regex', pattern: R`throw\s+(std\s*::\s*)?invalid_argument` }] }, feedbackFail: 'Throw out_of_range for a bad index and invalid_argument for a bad size or a size mismatch.' },
+      { id: 'copy-ctor', criterion: 'Deep copy constructor', marks: 1, concept: 'lab12', check: { type: 'all', checks: [{ type: 'regex', pattern: R`Vec\s*\(\s*const\s+Vec\s*(<\s*T\s*>)?\s*&` }, { type: 'count', pattern: R`new\s+T\s*\[`, min: 2 }] }, feedbackFail: 'Vec(const Vec& other) must allocate a new array and copy each element.' },
+      { id: 'assign', criterion: 'operator= checks self-assignment and returns *this', marks: 1.5, concept: 'lab12', check: { type: 'all', checks: [{ type: 'regex', pattern: R`Vec\s*(<\s*T\s*>)?\s*&\s*operator\s*=\s*\(\s*const\s+Vec` }, { type: 'regex', pattern: R`this\s*==\s*&\s*\w+|&\s*\w+\s*==\s*this` }, { type: 'regex', pattern: R`return\s*\*\s*this` }] }, feedbackFail: 'Vec& operator=(const Vec& other) { if (this == &other) return *this; ... return *this; }' },
+      { id: 'stream', criterion: 'friend operator<< returns the stream', marks: 1, concept: 'lab08', check: { type: 'regex', pattern: R`friend\s+(std\s*::\s*)?ostream\s*&\s*operator\s*<<` }, feedbackFail: 'friend ostream& operator<<(ostream& out, const Vec& v) { ...; return out; }' },
+      { id: 'memory', criterion: 'No leaks or double deletes (AddressSanitizer)', marks: 2.5, concept: 'lab09', check: { type: 'memory' }, feedbackFail: 'Free the array in the destructor and the old array in operator=, and never let two Vec objects share one array.' },
     ],
     starterCode: R`#include <iostream>
 #include <string>
@@ -857,7 +857,7 @@ int main() {
 `,
   },
   {
-    id: 'MCQ-ENC-03', version: 1, kind: 'mcq', category: 'debugging', difficulty: 'easy', topics: ['encapsulation'], marks: 2,
+    id: 'MCQ-ENC-03', version: 1, kind: 'mcq', category: 'debugging', difficulty: 'easy', topics: ['access-static'], marks: 2,
     createdAt: C, origin: 'curated', title: 'Assigning to a private member',
     sources: ["Lab 02 – access specifiers, getters/setters and data hiding"],
     prompt: 'This program does not compile. Why, and what is the correct fix?',
@@ -883,7 +883,7 @@ int main() {
     explanation: 'In a class, members declared before any access specifier are private. Only member functions (and friends) may access them, so a.balance = 1000 is a compile error. Encapsulation means changing the balance through a public function that can also check the value.',
   },
   {
-    id: 'MCQ-POLY-01', version: 1, kind: 'mcq', category: 'mixed', difficulty: 'easy', topics: ['function-overloading', 'overriding'], marks: 2,
+    id: 'MCQ-POLY-01', version: 1, kind: 'mcq', category: 'mixed', difficulty: 'easy', topics: ['polymorphism', 'inheritance'], marks: 2,
     createdAt: C, origin: 'curated', title: 'Overloading or overriding?',
     sources: ["Lab 06 – polymorphism: function overloading, overriding, method hiding"],
     prompt: 'class Printer has virtual void print(string) and void print(int). class LaserPrinter : public Printer defines void print(string) with the same signature. Which statement is correct?',
@@ -898,7 +898,7 @@ int main() {
   },
   {
     id: 'OUT-MIX-02', version: 1, kind: 'output', category: 'mixed', difficulty: 'intermediate',
-    topics: ['method-hiding', 'overriding', 'function-overloading'], marks: 4, createdAt: C, origin: 'curated',
+    topics: ['polymorphism', 'inheritance'], marks: 4, createdAt: C, origin: 'curated',
     title: 'Hidden, overridden and overloaded calls',
     sources: ["Lab 06 – polymorphism: function overloading, overriding, method hiding"],
     prompt: 'Write the exact output of this program. If a line is empty, leave it empty.',

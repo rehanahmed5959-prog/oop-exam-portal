@@ -6,10 +6,12 @@ There are two supported ways to run the portal. Both use the same code.
 |---|---|---|
 | C++ execution | Local g++ sandbox in the container (fast, unlimited, includes AddressSanitizer memory checks) | Remote Judge0 CE (quota-limited; no AddressSanitizer, so a static heuristic is used for memory checks) |
 | Database | SQLite file on a volume | Cloudflare D1 |
-| Cost | Any host that runs Docker with a persistent volume. Free tiers exist, but limits change; check your host. | Workers free plan + D1 free tier + a Judge0 plan |
-| Tested here | Yes: image built and run, code executed inside it | `wrangler dev --local` with local D1, without Judge0 (see below) |
+| Cost | Free software. You need a machine that runs Docker (your own computer costs nothing; any hosted server's price is the host's) | Workers + D1 quotas could not be verified from here (see docs/cost-audit.md), plus a Judge0 server you run |
+| Tested here | Yes: image built and run, code executed inside it | `wrangler dev --local` with local D1; the Judge0 client only against a test double (see below) |
 
-Neither option needs the AI features. Without `ANTHROPIC_API_KEY` the portal works fully with the curated bank, and written answers are marked by key points.
+Neither option needs the AI features, which are **paid and off by default** (see docs/cost-audit.md). Without them the portal works fully: the curated bank, template-generated questions, and written answers marked by key points.
+
+**Zero-cost policy.** Nothing in this project signs up for, or switches to, a paid service by itself. Hosted Judge0 endpoints are refused unless `JUDGE0_COST_APPROVED=true`, and the Claude API is refused unless `AI_PAID_API_APPROVED=true`. Set those only after you have checked the price yourself or approved the cost.
 
 ---
 
@@ -33,6 +35,8 @@ npm start
 Open http://localhost:8787. For live-reloading development run `npm run dev` (API on 8787, Vite dev server with proxy on 5173).
 
 Sandboxing on a developer machine: unless the server runs as root on Linux, programs run as your own user, without the per-job uid or the network namespace. The server prints a warning when this happens. This is fine for personal use and **not** fine for a shared server.
+
+When the server does run as root, it removes "other users" access from the application folder and the data folder at start-up (`RUNNER_RESTRICT_FS`, on by default), so student programs, which run as unprivileged per-job users, cannot read reference solutions or the database. This was tested: a program that could read a world-readable file was denied after the restriction (`server/test/compiler-acceptance.test.js`).
 
 ---
 
@@ -60,13 +64,13 @@ What was verified in this repository's test environment:
 
 ## B. Cloudflare Workers + D1 + Judge0
 
-Workers cannot run a C++ compiler, so code execution goes to Judge0 CE.
+Workers cannot run a C++ compiler, and student code must never run inside a Worker, so code execution goes to Judge0 CE.
 
-1. **Judge0.** Either:
-   - Subscribe to Judge0 CE on RapidAPI (free "Basic" plan; at the time of writing a small daily quota, roughly 50 submissions/day; check the current plan page), or
-   - Self-host Judge0 (Docker Compose on a VM) and protect it with an auth token.
+1. **Judge0.** The free route is to **run Judge0 CE yourself** (its Docker Compose setup on a Linux VM with cgroup support) and protect it with an auth token (`JUDGE0_AUTH_TOKEN`). The software is free; the VM is whatever your host charges, which this project cannot verify.
 
-   Each run sends **one Judge0 request per test case**, so a programming submission with 5 tests uses 5 requests. A free quota suits a demo, not a class.
+   Hosted Judge0 (RapidAPI, judge0.com, sulu.sh) is **refused by default**. Its pricing pages could not be reached from the build environment, so no free plan could be confirmed. If you check the plan yourself and it is free, or you approve its cost, set `JUDGE0_COST_APPROVED=true`. Never enter billing details for this project without deciding that yourself.
+
+   Each run sends one Judge0 submission per test case, and a submission is sent only after the first one compiles. A programming answer with 5 tests therefore uses up to 5 submissions. The health check costs one submission every `JUDGE0_HEALTH_INTERVAL_MIN` minutes (default 30).
 2. **Create the D1 database** and put its id in `wrangler.toml` (`database_id`):
 
    ```bash
@@ -74,18 +78,13 @@ Workers cannot run a C++ compiler, so code execution goes to Judge0 CE.
    ```
 
    The schema is created and the question bank seeded automatically on the first request.
-3. **Configure** `[vars]` in `wrangler.toml`: `INSTRUCTOR_USERNAMES`, `JUDGE0_URL`, and `JUDGE0_RAPIDAPI_HOST` for RapidAPI.
+3. **Configure** `[vars]` in `wrangler.toml`: `INSTRUCTOR_USERNAMES`, `JUDGE0_URL`.
 4. **Secrets.** Never put these in `wrangler.toml` or in frontend code:
 
    ```bash
-   npx wrangler secret put JUDGE0_API_KEY
+   npx wrangler secret put JUDGE0_AUTH_TOKEN
    ```
 
-   ```bash
-   npx wrangler secret put ANTHROPIC_API_KEY
-   ```
-
-   The second is optional. For a self-hosted Judge0 with authentication, use `JUDGE0_AUTH_TOKEN` instead of `JUDGE0_API_KEY`.
 5. **Build and deploy:**
 
    ```bash
@@ -96,11 +95,11 @@ Workers cannot run a C++ compiler, so code execution goes to Judge0 CE.
    npx wrangler deploy
    ```
 
-Without `JUDGE0_URL` the Worker still runs. Theory practice and theory papers work. The C++ editor, programming practice and papers with programming sections answer with a clear "no compiler service is configured" message (HTTP 503).
+Without `JUDGE0_URL` the Worker still runs. Theory practice and theory papers work. The C++ editor, programming practice and lab papers answer with a clear "compiler not configured" message (HTTP 503), and the status badge shows "Compiler not configured".
 
-**Free-plan CPU limit, a real risk.** The Workers free plan allows 10 ms CPU per request. Password hashing uses PBKDF2 with 100,000 iterations, which can exceed that on login and registration. If logins fail with CPU-limit errors, use the Workers Paid plan or deployment A. Do not lower the iteration count for a public site. This could not be measured here because it needs a deployed Worker.
+**Free-plan CPU limit, a real risk.** The Workers free plan's per-request CPU limit is small (the build environment could not reach Cloudflare's documentation to confirm the current figure). Password hashing uses PBKDF2 with 100,000 iterations, which can exceed it on login and registration. If logins fail with CPU-limit errors, use deployment A rather than a paid plan, unless you decide otherwise. Do not lower the iteration count for a public site. This could not be measured here because it needs a deployed Worker.
 
-What was verified: `wrangler deploy --dry-run` bundles successfully, and `wrangler dev --local` with a local D1 worked: health check, registration, MCQ marking, theory exam, dashboard, deep links, static assets and the 404 for a missing asset. Not verified: the live Judge0 service (its host was not reachable from the test environment). The adapter is covered by unit tests against a fake Judge0 (`server/test/judge0.test.js`).
+What was verified: `wrangler deploy --dry-run` bundles successfully, and `wrangler dev --local` with a local D1 worked: health check, registration, MCQ marking, theory exam, dashboard, deep links, static assets and the 404 for a missing asset. **Not verified:** a real Judge0 server and a production Cloudflare deployment. A real Judge0 could not be self-hosted in the build environment (no cgroup v2 mount for its isolate sandbox), and hosted Judge0 was unreachable. The Judge0 client is tested against an API-faithful **test double** that executes code with the real local runner (`server/test/judge0-double.js`), including fault injection. That proves the client's protocol handling, not a real Judge0 deployment.
 
 ---
 
@@ -115,27 +114,35 @@ All are listed with defaults in `.env.example`.
 | `TRUST_PROXY` | Node | Trust `X-Forwarded-For` for rate limiting (only behind your own proxy) |
 | `INSTRUCTOR_USERNAMES` | both | Comma-separated usernames given the instructor role at registration and login |
 | `APP_NAME` | both | Name shown in the interface |
-| `RUNNER` | Node | `local` (default), `judge0` or `none` |
+| `COMPILER_PROVIDER` (older name `RUNNER`) | both | `local` (Node default), `judge0` or `none`. Defaults to `judge0` when `JUDGE0_URL` is set |
+| `COMPILER_FALLBACK` | Node | Backup provider (`local`, `judge0`, `none`), used only after a real compile-and-run check passes |
 | `RUN_TIME_LIMIT_MS`, `RUN_MEMORY_LIMIT_MB`, `RUNNER_CONCURRENCY` | both | Per-run CPU time limit, memory limit, parallel jobs |
-| `JUDGE0_URL`, `JUDGE0_RAPIDAPI_HOST` | both | Judge0 endpoint |
-| `JUDGE0_API_KEY`, `JUDGE0_AUTH_TOKEN` | both | **Secrets.** RapidAPI key or self-hosted token |
-| `ANTHROPIC_API_KEY` | both | **Secret.** Enables AI generation, AI feedback and the AI written-answer judge |
+| `RUNNER_RESTRICT_FS` | Node | `false` turns off the start-up permission restriction (not recommended) |
+| `JUDGE0_URL` | both | Judge0 endpoint |
+| `JUDGE0_AUTH_TOKEN` | both | **Secret.** Self-hosted Judge0 token |
+| `JUDGE0_COST_APPROVED` | both | Must be `true` for hosted Judge0 hosts; set only after checking the price |
+| `JUDGE0_API_KEY`, `JUDGE0_RAPIDAPI_HOST` | both | **Secret** RapidAPI key and host (hosted plans only) |
+| `JUDGE0_LANGUAGE_ID`, `JUDGE0_REQUEST_TIMEOUT_MS`, `JUDGE0_POLL_TIMEOUT_MS`, `JUDGE0_HEALTH_INTERVAL_MIN` | both | Judge0 language, per-request timeout, polling deadline, health-check interval |
+| `AI_PAID_API_APPROVED` | both | Must be `true` (and a key set) for any AI feature. The Claude API is billed per use |
+| `ANTHROPIC_API_KEY` | both | **Secret.** Claude API key; ignored unless `AI_PAID_API_APPROVED=true` |
 | `ANTHROPIC_MODEL` | both | Model id (default `claude-opus-5-5`) |
 | `AI_SHORT_ANSWER_JUDGE` | both | `false` marks written answers by key points only |
 | `AI_DISABLE_FALLBACK` | both | `true` turns off the server-side refusal fallback to another model |
 
-For AI features on your own computer you can also sign in with `ant auth login` (Anthropic CLI) instead of setting `ANTHROPIC_API_KEY`. On a server, use the environment variable or a Wrangler secret.
+## External services and costs
 
-## External services and free-tier notes
+See **docs/cost-audit.md** for the full audit. In short:
 
-| Service | Needed for | Free tier (check current terms) | Without it |
+| Service | Needed for | Cost status | Without it |
 |---|---|---|---|
-| Judge0 CE (RapidAPI or self-hosted) | Running C++ on Workers | RapidAPI Basic: small daily quota; self-hosted: free software, you pay for the VM | Use deployment A, or run theory-only |
-| Cloudflare Workers + D1 | Deployment B | Workers: 100,000 requests/day, 10 ms CPU per request; D1: 5 GB storage with daily read/write row limits | Use deployment A |
-| Claude API | AI question generation, AI feedback, AI marking of written answers | Pay as you go; no free tier | Curated bank and rule-based marking only |
+| Local g++ sandbox | Running C++ (deployment A) | Free (open-source compiler) | — |
+| Judge0 CE, self-hosted | Running C++ on Workers | Free software; the VM is your host's price | Deployment A, or theory only |
+| Judge0, hosted | Same | **Unverified**, so refused unless `JUDGE0_COST_APPROVED=true` | Self-host, or deployment A |
+| Cloudflare Workers + D1 | Deployment B | Free plan exists; current quotas **unverified** from here | Deployment A |
+| Claude API | AI generation, AI feedback, AI marking of written answers | **Paid** (no free tier), so off unless `AI_PAID_API_APPROVED=true` | Curated + template questions, rule-based marking |
 
 ## Operations
 
 - **Backups:** copy `/data/portal.db` while the container is stopped, or use `sqlite3 portal.db ".backup out.db"`. For D1, use `wrangler d1 export`.
-- **Adding questions:** add them to `server/src/bank/questions/`, then run `npm run validate-bank` (rewrites the manifest) and redeploy. Instructors can also generate validated questions in the app (requires the AI key).
+- **Adding questions:** add them to `server/src/bank/questions/`, then run `npm run validate-bank` (rewrites the manifest) and redeploy. Instructors can also build validated questions in the app from templates (free, always available), or with AI if its cost has been approved.
 - **Instructor accounts:** add the username to `INSTRUCTOR_USERNAMES` and restart. The role is applied at the next login.

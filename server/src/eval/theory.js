@@ -73,7 +73,7 @@ export function gradeFurps(q, answer) {
   const items = q.items.map((it, i) => {
     const given = answer?.[i] ?? answer?.[String(i)];
     const ok = given === it.answer;
-    return { kind: 'furps', label: it.text, ok, marks: ok ? per : 0, max: per, detail: ok ? `Correct: ${it.answer}.` : `You chose ${given || 'nothing'}; correct: ${it.answer}. ${it.why || ''}`.trim(), concept: it.answer.includes('constraint') ? 'furps-plus' : 'furps' };
+    return { kind: 'furps', label: it.text, ok, marks: ok ? per : 0, max: per, detail: ok ? `Correct: ${it.answer}.` : `You chose ${given || 'nothing'}; correct: ${it.answer}. ${it.why || ''}`.trim(), concept: 'furps' };
   });
   return { score: round(items.reduce((s, x) => s + x.marks, 0)), maxScore: q.marks, items: items.map((x) => ({ ...x, marks: round(x.marks), max: round(x.max) })) };
 }
@@ -166,7 +166,7 @@ export function gradeClassDiagram(q, diagram) {
     } else if (reversed) { frac = 0.5; detail = `Right relationship type but drawn in the wrong direction: ${relName}.`; }
     else if (wrongType) { frac = 0.25; detail = `${er.from}–${er.to} should be ${relName}, not ${wrongType.type}.`; }
     else detail = `Missing ${relName} between ${er.from} and ${er.to}.`;
-    items.push({ kind: 'relationship', label: `${er.from} → ${er.to}: ${er.type}`, ok: frac === 1, marks: (relMarks * frac), max: (relMarks), detail, concept: 'uml-class' });
+    items.push({ kind: 'relationship', label: `${er.from} → ${er.to}: ${er.type}`, ok: frac === 1, marks: (relMarks * frac), max: (relMarks), detail, concept: er.type === 'generalization' ? 'inheritance' : 'relationships' });
   }
   return finishDiagram(q, items);
 }

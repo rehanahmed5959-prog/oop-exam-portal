@@ -8,7 +8,10 @@ import { createBankService, publicView, solutionView } from './services/bank.js'
 import { createPracticeService } from './services/practice.js';
 import { createExamService, PRESETS } from './services/exams.js';
 import { createStatsService } from './services/stats.js';
-import { TOPICS, CATEGORIES, DIFFICULTIES, KINDS, FURPS_CATEGORIES } from './syllabus.js';
+import { isInfraError, studentMessage } from './compiler/errors.js';
+import { buildFromTemplate, TEMPLATE_FAMILIES } from './generator/templates.js';
+import { validateQuestion } from './bank/validator.js';
+import { TOPICS, TRACKS, KIND_TRACK, CATEGORIES, DIFFICULTIES, KINDS, FURPS_CATEGORIES } from './syllabus.js';
 
 const COOKIE = 'oop_session';
 
@@ -33,6 +36,18 @@ export function createApp({ db, runner, ai, config = {}, log = console.log }) {
   }));
 
   app.onError((e, c) => {
+    if (isInfraError(e)) {
+      // Compiler-service failure: never a student error. Explain it, say the work is safe, give retry info.
+      log(`[compiler] ${c.req.method} ${c.req.path}: ${e.provider || '?'} ${e.code} ${e.detail}`);
+      const context = c.req.path.endsWith('/run') ? 'run' : c.req.path.includes('/remark') ? 'exam' : c.req.path.includes('/generate') ? 'validation' : 'practice';
+      // A failed re-marking attempt adds no event: the exam's original events stay open until it succeeds.
+      if (context !== 'exam') {
+        db.run('INSERT INTO infra_events (user_id, question_id, context, provider, code, detail, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          [c.get('user')?.id ?? null, c.req.param?.('id') ?? null, context, e.provider || null, e.code, e.detail || null, new Date().toISOString()]).catch(() => {});
+      }
+      if (e.retryAfterSec) c.header('Retry-After', String(e.retryAfterSec));
+      return c.json({ error: studentMessage(e, context), infrastructure: e.toJSON() }, 503);
+    }
     const status = e.status && e.status >= 400 && e.status < 600 ? e.status : 500;
     if (status >= 500) log(`[error] ${c.req.method} ${c.req.path}: ${e.stack || e.message}`);
     const body = { error: status >= 500 && !e.expose ? (e.status ? e.message : 'Internal server error') : e.message };
@@ -77,7 +92,8 @@ export function createApp({ db, runner, ai, config = {}, log = console.log }) {
   });
   api.get('/meta', (c) => c.json({
     appName: config.appName || 'OOP Exam Prep',
-    topics: TOPICS.map((t) => ({ id: t.id, name: t.name, area: t.area, summary: t.summary })),
+    tracks: TRACKS, kindTrack: KIND_TRACK, excluded: ['Lab 10 – MVC (excluded from both exams)'],
+    topics: TOPICS.map((t) => ({ id: t.id, track: t.track, lab: t.lab ?? null, week: t.week ?? null, name: t.name, label: t.lab ? `Lab ${String(t.lab).padStart(2, '0')}: ${t.name}` : t.name, summary: t.summary })),
     categories: CATEGORIES, difficulties: DIFFICULTIES, kinds: KINDS, furpsCategories: FURPS_CATEGORIES,
     examPresets: Object.fromEntries(Object.entries(PRESETS).map(([k, v]) => [k, v])),
     features: {
@@ -130,7 +146,7 @@ export function createApp({ db, runner, ai, config = {}, log = console.log }) {
   // IDE: compile and run arbitrary code against one or more stdin inputs
   authed.post('/run', async (c) => {
     rate(c, `run:${uid(c)}`, 30, 60e3);
-    if (!runner) return c.json({ error: 'No compiler service is configured' }, 503);
+    if (!runner) return c.json({ error: 'No compiler service is configured on this server.', infrastructure: { code: 'config', retryable: false } }, 503);
     const b = await body(c);
     if (typeof b.code !== 'string' || !b.code.trim()) return c.json({ error: 'code is required' }, 400);
     if (b.code.length > 64 * 1024) return c.json({ error: 'Code is larger than 64 KB' }, 413);
@@ -140,16 +156,21 @@ export function createApp({ db, runner, ai, config = {}, log = console.log }) {
     const r = await runner.runMany({ code: b.code, inputs, sanitize });
     return c.json({ ...r, memoryCheck: sanitize });
   });
+  // Compiler status for the workspace badge. "available" is reported only after a real compile-and-run check.
+  authed.get('/compiler/status', async (c) => {
+    if (!runner) return c.json({ status: 'configuration_error', provider: null, lastError: 'not_configured', checkedAt: null, activeJobs: 0, fallback: null });
+    return c.json(await runner.status({ refresh: c.req.query('refresh') === '1' && c.get('user').role === 'instructor' }));
+  });
   authed.get('/code/:slot', async (c) => c.json(await practice.savedCode(uid(c), c.req.param('slot'))));
   authed.put('/code/:slot', async (c) => c.json(await practice.saveCode(uid(c), c.req.param('slot'), (await body(c)).code)));
 
   // Practice
   authed.get('/questions', async (c) => {
     const q = c.req.query();
-    const list = await bank.list({ topic: q.topic, kind: q.kind, difficulty: q.difficulty, category: q.category });
+    const list = await bank.list({ track: ['lab', 'theory'].includes(q.track) ? q.track : undefined, topic: q.topic, kind: q.kind, difficulty: q.difficulty, category: q.category });
     const mine = await db.all('SELECT question_id, COUNT(*) AS n, MAX(score / max_score) AS best FROM attempts WHERE user_id = ? GROUP BY question_id', [uid(c)]);
     const byQ = Object.fromEntries(mine.map((m) => [m.question_id, m]));
-    return c.json({ questions: list.map((x) => ({ id: x.id, title: x.title, kind: x.kind, category: x.category, difficulty: x.difficulty, topics: x.topics, marks: x.marks, origin: x.origin, attempts: byQ[x.id]?.n || 0, best: byQ[x.id] ? Math.round(byQ[x.id].best * 100) : null })) });
+    return c.json({ questions: list.map((x) => ({ id: x.id, title: x.title, kind: x.kind, track: x.track, category: x.category, difficulty: x.difficulty, topics: x.topics, marks: x.marks, origin: x.origin, attempts: byQ[x.id]?.n || 0, best: byQ[x.id] ? Math.round(byQ[x.id].best * 100) : null })) });
   });
   authed.get('/questions/:id', async (c) => { await notLocked(c, c.req.param('id')); return c.json(await practice.question(uid(c), c.req.param('id'))); });
   authed.post('/practice/next', async (c) => {
@@ -182,8 +203,25 @@ export function createApp({ db, runner, ai, config = {}, log = console.log }) {
   authed.put('/exams/:id/answers', async (c) => { rate(c, `save:${uid(c)}`, 240, 60e3); return c.json(await exams.save(uid(c), c.req.param('id'), await body(c))); });
   authed.post('/exams/:id/submit', async (c) => c.json(await exams.submit(uid(c), c.req.param('id'), await body(c))));
   authed.get('/exams/:id/result', async (c) => c.json(await exams.result(uid(c), c.req.param('id'))));
+  // Re-mark answers left pending by a compiler outage (student-triggered once the service is back).
+  authed.post('/exams/:id/remark', async (c) => {
+    rate(c, `remark:${uid(c)}`, 6, 60e3);
+    const r = await exams.remark(uid(c), c.req.param('id'));
+    return c.json({ ...r, exam: await exams.result(uid(c), c.req.param('id')) });
+  });
 
   // Instructor: bank management and AI generation
+  // Compiler monitoring and the review list of answers affected by service failures.
+  authed.get('/admin/compiler', instructorOnly, async (c) => {
+    const events = await db.all(`SELECT i.*, u.username FROM infra_events i LEFT JOIN users u ON u.id = i.user_id
+      ORDER BY (i.resolved_at IS NULL) DESC, i.id DESC LIMIT 200`);
+    return c.json({ status: runner ? await runner.status() : null, metrics: runner?.metrics ? runner.metrics() : null, events });
+  });
+  authed.post('/admin/exams/:id/remark', instructorOnly, async (c) => {
+    const e = await db.get('SELECT user_id FROM exams WHERE id = ?', [c.req.param('id')]);
+    if (!e) return c.json({ error: 'Exam not found' }, 404);
+    return c.json(await exams.remark(e.user_id, c.req.param('id')));
+  });
   authed.get('/admin/questions', instructorOnly, async (c) => {
     const q = c.req.query();
     return c.json({ questions: await bank.list({ status: q.status || 'any', topic: q.topic, kind: q.kind, origin: q.origin }), counts: await bank.counts() });
@@ -219,6 +257,23 @@ export function createApp({ db, runner, ai, config = {}, log = console.log }) {
         [uid(c), String(b.topic || ''), String(b.difficulty || ''), String(b.kind || ''), 'error', JSON.stringify({ error: e.message }), t]);
       throw e;
     }
+  });
+  // Zero-cost generator: parameterised templates, outputs from the real compiler, the same validation gate.
+  authed.get('/admin/templates', instructorOnly, (c) => c.json({ families: TEMPLATE_FAMILIES }));
+  authed.post('/admin/generate-template', instructorOnly, async (c) => {
+    if (!runner) return c.json({ error: 'A compiler service is required to build and validate template questions' }, 503);
+    rate(c, `tgen:${uid(c)}`, 60, 3600e3);
+    const b = await body(c);
+    if (!['output', 'programming'].includes(b.kind)) return c.json({ error: 'kind must be "output" or "programming"' }, 400);
+    const seed = b.seed == null ? undefined : Number(b.seed);
+    if (seed !== undefined && !(Number.isInteger(seed) && seed >= 0 && seed <= 0xFFFFFF)) return c.json({ error: 'seed must be an integer from 0 to 16777215' }, 400);
+    const { question } = await buildFromTemplate({ kind: b.kind, topic: b.topic || undefined, seed, runner });
+    const existing = (await db.all("SELECT id, data FROM questions WHERE status IN ('validated','pending','retired') AND id != ?", [question.id])).map((r) => ({ id: r.id, data: JSON.parse(r.data) }));
+    const validation = await validateQuestion(question, { runner, existing });
+    await bank.upsert(question, { status: validation.ok ? 'validated' : 'rejected', validation: { ...validation, source: 'template' }, origin: 'template' });
+    await db.run('INSERT INTO generation_jobs (user_id, topic, difficulty, kind, status, question_id, report, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [uid(c), question.topics.join(','), question.difficulty, question.kind, validation.ok ? 'accepted' : 'rejected', question.id, JSON.stringify({ source: 'template', template: question.template, checks: validation.checks, errors: validation.errors, warnings: validation.warnings }), new Date().toISOString()]);
+    return c.json({ accepted: validation.ok, questionId: question.id, template: question.template, checks: validation.checks, errors: validation.errors, warnings: validation.warnings, question: publicView(question) });
   });
   authed.get('/admin/jobs', instructorOnly, async (c) => {
     const rows = await db.all('SELECT * FROM generation_jobs ORDER BY id DESC LIMIT 50');

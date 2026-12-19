@@ -7,7 +7,7 @@ export default [
   // ------------------------------------------------------------ DYNAMIC MEMORY
   {
     id: 'PRG-DMA-01', version: 1, kind: 'programming', category: 'code-writing', difficulty: 'easy',
-    topics: ['dynamic-memory'], marks: 10, createdAt: C, origin: 'curated',
+    topics: ['lab09'], marks: 10, createdAt: C, origin: 'curated',
     title: 'Rainfall Analyzer',
     sources: ['Lab 09 Task 1 – Dynamic Array: Marks Analyzer (pattern)', 'Lab 09 Example 2 – array whose size is decided at run time'],
     scenario: 'A weather station records daily rainfall in whole millimetres. The number of days in a report is only known when the program runs, so the readings must be stored in a dynamic array.',
@@ -27,10 +27,10 @@ export default [
       test('one-dry-day', '1\n0\n', 'Average: 0.0\nWettest day: 1 (0 mm)\nDays above average: none\nDry days: 1', 2, true, 'Single dry day'),
     ],
     rubric: [
-      { id: 'new-array', criterion: 'Readings stored with new int[n]', marks: 1, concept: 'dynamic-memory', check: { type: 'regex', pattern: R`new\s+int\s*\[` }, feedbackFail: 'Create the array on the heap: int* rain = new int[n];' },
-      { id: 'delete-array', criterion: 'Array freed with delete[] (not delete)', marks: 1, concept: 'dynamic-memory', check: { type: 'regex', pattern: R`delete\s*\[\s*\]\s*\w+` }, feedbackFail: 'Memory from new[] must be freed with delete[] rain;' },
-      { id: 'no-vla', criterion: 'No variable-length or fixed-size array used for the readings', marks: 1, concept: 'dynamic-memory', check: { type: 'not', check: { type: 'regex', pattern: R`\bint\s+\w+\s*\[\s*(n|\d{2,})\s*\]` } }, feedbackFail: 'int rain[n] is not standard C++ and a fixed size wastes or overflows memory; use new int[n].' },
-      { id: 'memory', criterion: 'No leaks or out-of-bounds accesses (AddressSanitizer)', marks: 1, concept: 'dynamic-memory', check: { type: 'memory' }, feedbackFail: 'Check loop bounds (0 to n-1) and free the array.' },
+      { id: 'new-array', criterion: 'Readings stored with new int[n]', marks: 1, concept: 'lab09', check: { type: 'regex', pattern: R`new\s+int\s*\[` }, feedbackFail: 'Create the array on the heap: int* rain = new int[n];' },
+      { id: 'delete-array', criterion: 'Array freed with delete[] (not delete)', marks: 1, concept: 'lab09', check: { type: 'regex', pattern: R`delete\s*\[\s*\]\s*\w+` }, feedbackFail: 'Memory from new[] must be freed with delete[] rain;' },
+      { id: 'no-vla', criterion: 'No variable-length or fixed-size array used for the readings', marks: 1, concept: 'lab09', check: { type: 'not', check: { type: 'regex', pattern: R`\bint\s+\w+\s*\[\s*(n|\d{2,})\s*\]` } }, feedbackFail: 'int rain[n] is not standard C++ and a fixed size wastes or overflows memory; use new int[n].' },
+      { id: 'memory', criterion: 'No leaks or out-of-bounds accesses (AddressSanitizer)', marks: 1, concept: 'lab09', check: { type: 'memory' }, feedbackFail: 'Check loop bounds (0 to n-1) and free the array.' },
     ],
     starterCode: R`#include <iostream>
 #include <iomanip>
@@ -76,7 +76,7 @@ int main() {
   },
   {
     id: 'PRG-DMA-02', version: 1, kind: 'programming', category: 'scenario', difficulty: 'intermediate',
-    topics: ['dynamic-memory', 'encapsulation'], marks: 12, createdAt: C, origin: 'curated',
+    topics: ['lab09', 'lab02'], marks: 12, createdAt: C, origin: 'curated',
     title: 'Wedding Guest List That Grows',
     sources: ['Lab 09 Task 2 – A List That Grows: IntList (pattern)', 'Lab 09 Example 4 – doubling the capacity', 'Lab 09 Example 5 – new in the constructor, delete in the destructor'],
     scenario: 'An event planner keeps a guest list whose size is not known in advance. The list starts small and doubles its capacity whenever it is full, so no space is wasted and no guest is ever refused.',
@@ -97,10 +97,10 @@ int main() {
       test('grow-twice', '7\nA a\nA b\nA c\nA d\nA e\nP\nR a\n', 'Resizing: 2 -> 4\nResizing: 4 -> 8\nGuests (5/8): a, b, c, d, e\nRemoved a\nGuest list freed', 2, true, 'Growing twice'),
     ],
     rubric: [
-      { id: 'grow', criterion: 'grow() allocates a bigger array and deletes the old one', marks: 1, concept: 'dynamic-memory', check: { type: 'all', checks: [{ type: 'regex', pattern: R`new\s+string\s*\[` }, { type: 'count', pattern: R`delete\s*\[\s*\]`, min: 2 }] }, feedbackFail: 'grow(): string* bigger = new string[capacity * 2]; copy; delete[] names; names = bigger;' },
-      { id: 'destructor', criterion: 'Destructor frees the array', marks: 1, concept: 'dynamic-memory', check: { type: 'regex', pattern: R`~\s*GuestList\s*\(\s*\)\s*\{[^}]*delete\s*\[\s*\]` }, feedbackFail: 'Write ~GuestList() { delete[] names; ... }' },
-      { id: 'private', criterion: 'Data members are private', marks: 1, concept: 'encapsulation', check: { type: 'not', check: { type: 'regex', pattern: R`public\s*:\s*(string\s*\*|int)\s+\w+\s*;` } }, feedbackFail: 'Keep names, count and capacity private; only the operations are public.' },
-      { id: 'memory', criterion: 'No leaks or invalid accesses (AddressSanitizer)', marks: 1, concept: 'dynamic-memory', check: { type: 'memory' }, feedbackFail: 'Check that the old array is deleted after copying, and that remove() does not read past count.' },
+      { id: 'grow', criterion: 'grow() allocates a bigger array and deletes the old one', marks: 1, concept: 'lab09', check: { type: 'all', checks: [{ type: 'regex', pattern: R`new\s+string\s*\[` }, { type: 'count', pattern: R`delete\s*\[\s*\]`, min: 2 }] }, feedbackFail: 'grow(): string* bigger = new string[capacity * 2]; copy; delete[] names; names = bigger;' },
+      { id: 'destructor', criterion: 'Destructor frees the array', marks: 1, concept: 'lab09', check: { type: 'regex', pattern: R`~\s*GuestList\s*\(\s*\)\s*\{[^}]*delete\s*\[\s*\]` }, feedbackFail: 'Write ~GuestList() { delete[] names; ... }' },
+      { id: 'private', criterion: 'Data members are private', marks: 1, concept: 'lab02', check: { type: 'not', check: { type: 'regex', pattern: R`public\s*:\s*(string\s*\*|int)\s+\w+\s*;` } }, feedbackFail: 'Keep names, count and capacity private; only the operations are public.' },
+      { id: 'memory', criterion: 'No leaks or invalid accesses (AddressSanitizer)', marks: 1, concept: 'lab09', check: { type: 'memory' }, feedbackFail: 'Check that the old array is deleted after copying, and that remove() does not read past count.' },
     ],
     starterCode: R`#include <iostream>
 #include <string>
@@ -176,7 +176,7 @@ int main() {
   },
   {
     id: 'PRG-DMA-03', version: 1, kind: 'programming', category: 'completion', difficulty: 'advanced',
-    topics: ['dynamic-memory'], marks: 15, createdAt: C, origin: 'curated',
+    topics: ['lab12', 'lab09'], marks: 15, createdAt: C, origin: 'curated',
     title: 'Train Routes – Complete the Rule of Three',
     sources: ['Lab 12 Task 2 – The Rule of Three: Playlist (pattern)', 'Lab 12 Examples 2–5 – shallow copy, deep copy, copy assignment', 'Copy_Shallow_Deep lecture'],
     scenario: 'A railway timetable program stores each route\'s stations in a dynamic array. New routes are created by copying an existing route and then editing the copy. With the default (shallow) copy, editing one route silently changes the other and the program crashes at exit.',
@@ -196,10 +196,10 @@ int main() {
       test('four-stations', '4\nPeshawar Mardan Swabi Attock\n', '[copy constructor: Express]\n[copy assignment: Express]\n[self-assignment ignored]\nExpress (4): Peshawar -> Mardan -> Swabi -> Attock\nLocal (4): Depot -> Mardan -> Swabi -> Attock\nNight (4): Peshawar -> Mardan -> Swabi -> Attock', 3, true, 'Assignment into a smaller route'),
     ],
     rubric: [
-      { id: 'copy-ctor', criterion: 'Copy constructor takes const Route&', marks: 1, concept: 'dynamic-memory', check: { type: 'regex', pattern: R`Route\s*\(\s*const\s+Route\s*&\s*\w*\s*\)` }, feedbackFail: 'Signature: Route(const Route& other). By value would recurse forever; without it the default shallow copy is used.' },
-      { id: 'deep', criterion: 'Copy allocates its own array (new string[...] in copy operations)', marks: 1, concept: 'dynamic-memory', check: { type: 'count', pattern: R`new\s+string\s*\[`, min: 3 }, feedbackFail: 'A deep copy allocates a new array and copies each station; copying only the pointer is a shallow copy.' },
-      { id: 'assign', criterion: 'operator= returns Route& and checks self-assignment', marks: 1, concept: 'dynamic-memory', check: { type: 'all', checks: [{ type: 'regex', pattern: R`Route\s*&\s*(Route\s*::\s*)?operator\s*=\s*\(\s*const\s+Route\s*&` }, { type: 'regex', pattern: R`this\s*==\s*&\s*\w+|&\s*\w+\s*==\s*this` }, { type: 'regex', pattern: R`return\s*\*\s*this` }] }, feedbackFail: 'Route& operator=(const Route& other) { if (this == &other) {...; return *this;} delete[] stations; ...; return *this; }' },
-      { id: 'memory', criterion: 'No leaks, double deletes or use-after-free (AddressSanitizer)', marks: 2, concept: 'dynamic-memory', check: { type: 'memory' }, feedbackFail: 'Free the old array in operator=, free the array in the destructor, and never share one array between two routes.' },
+      { id: 'copy-ctor', criterion: 'Copy constructor takes const Route&', marks: 1, concept: 'lab12', check: { type: 'regex', pattern: R`Route\s*\(\s*const\s+Route\s*&\s*\w*\s*\)` }, feedbackFail: 'Signature: Route(const Route& other). By value would recurse forever; without it the default shallow copy is used.' },
+      { id: 'deep', criterion: 'Copy allocates its own array (new string[...] in copy operations)', marks: 1, concept: 'lab09', check: { type: 'count', pattern: R`new\s+string\s*\[`, min: 3 }, feedbackFail: 'A deep copy allocates a new array and copies each station; copying only the pointer is a shallow copy.' },
+      { id: 'assign', criterion: 'operator= returns Route& and checks self-assignment', marks: 1, concept: 'lab12', check: { type: 'all', checks: [{ type: 'regex', pattern: R`Route\s*&\s*(Route\s*::\s*)?operator\s*=\s*\(\s*const\s+Route\s*&` }, { type: 'regex', pattern: R`this\s*==\s*&\s*\w+|&\s*\w+\s*==\s*this` }, { type: 'regex', pattern: R`return\s*\*\s*this` }] }, feedbackFail: 'Route& operator=(const Route& other) { if (this == &other) {...; return *this;} delete[] stations; ...; return *this; }' },
+      { id: 'memory', criterion: 'No leaks, double deletes or use-after-free (AddressSanitizer)', marks: 2, concept: 'lab09', check: { type: 'memory' }, feedbackFail: 'Free the old array in operator=, free the array in the destructor, and never share one array between two routes.' },
     ],
     starterCode: R`#include <iostream>
 #include <string>
@@ -325,7 +325,7 @@ int main() {
   // -------------------------------------------------------------- EXCEPTIONS
   {
     id: 'PRG-EXC-01', version: 1, kind: 'programming', category: 'code-writing', difficulty: 'easy',
-    topics: ['exception-handling'], marks: 10, createdAt: C, origin: 'curated',
+    topics: ['lab12'], marks: 10, createdAt: C, origin: 'curated',
     title: 'Cinema Ticket Counter',
     sources: ['Lab 12 Task 3 – Safe Calculator (pattern: throw in a function, catch per type, count successes)', 'Lab 12 Standard Exceptions table', 'Exception_Handling lecture – invalid marks example'],
     scenario: 'A cinema counter calculates ticket prices. Standard seats cost Rs. 800, Gold Rs. 1500 and Box Rs. 3000. Children under 12 pay half price and seniors aged 60 or more get 30% off. The cashier sometimes types wrong data, and the program must reject it without crashing.',
@@ -345,10 +345,10 @@ int main() {
       test('children', '2\n0 B\n11 B\n', 'Age 0, seat B: Rs. 1500\nAge 11, seat B: Rs. 1500\nIssued: 2, Rejected: 0', 2, true, 'No rejections'),
     ],
     rubric: [
-      { id: 'throw-ia', criterion: 'Throws invalid_argument', marks: 1, concept: 'exception-handling', check: { type: 'regex', pattern: R`throw\s+(std::)?invalid_argument\s*\(` }, feedbackFail: 'Report bad input with throw invalid_argument("...");' },
-      { id: 'throw-oor', criterion: 'Throws out_of_range', marks: 1, concept: 'exception-handling', check: { type: 'regex', pattern: R`throw\s+(std::)?out_of_range\s*\(` }, feedbackFail: 'An age outside the realistic range is an out_of_range error.' },
-      { id: 'catch-ref', criterion: 'Both exception types caught by const reference', marks: 1, concept: 'exception-handling', check: { type: 'all', checks: [{ type: 'regex', pattern: R`catch\s*\(\s*const\s+(std::)?invalid_argument\s*&` }, { type: 'regex', pattern: R`catch\s*\(\s*const\s+(std::)?out_of_range\s*&` }] }, feedbackFail: 'Write catch (const invalid_argument& e) and catch (const out_of_range& e) — catching by value copies and can slice the object.' },
-      { id: 'what', criterion: 'Messages come from e.what()', marks: 1, concept: 'exception-handling', check: { type: 'count', pattern: R`\.what\s*\(\s*\)`, min: 2 }, feedbackFail: 'Print the message stored in the exception with e.what().' },
+      { id: 'throw-ia', criterion: 'Throws invalid_argument', marks: 1, concept: 'lab12', check: { type: 'regex', pattern: R`throw\s+(std::)?invalid_argument\s*\(` }, feedbackFail: 'Report bad input with throw invalid_argument("...");' },
+      { id: 'throw-oor', criterion: 'Throws out_of_range', marks: 1, concept: 'lab12', check: { type: 'regex', pattern: R`throw\s+(std::)?out_of_range\s*\(` }, feedbackFail: 'An age outside the realistic range is an out_of_range error.' },
+      { id: 'catch-ref', criterion: 'Both exception types caught by const reference', marks: 1, concept: 'lab12', check: { type: 'all', checks: [{ type: 'regex', pattern: R`catch\s*\(\s*const\s+(std::)?invalid_argument\s*&` }, { type: 'regex', pattern: R`catch\s*\(\s*const\s+(std::)?out_of_range\s*&` }] }, feedbackFail: 'Write catch (const invalid_argument& e) and catch (const out_of_range& e) — catching by value copies and can slice the object.' },
+      { id: 'what', criterion: 'Messages come from e.what()', marks: 1, concept: 'lab12', check: { type: 'count', pattern: R`\.what\s*\(\s*\)`, min: 2 }, feedbackFail: 'Print the message stored in the exception with e.what().' },
     ],
     starterCode: R`#include <iostream>
 #include <stdexcept>
@@ -408,7 +408,7 @@ int main() {
   },
   {
     id: 'PRG-EXC-02', version: 1, kind: 'programming', category: 'scenario', difficulty: 'intermediate',
-    topics: ['exception-handling'], marks: 14, createdAt: C, origin: 'curated',
+    topics: ['lab12'], marks: 14, createdAt: C, origin: 'curated',
     title: 'Campus Wallet – Custom Exception Hierarchy',
     sources: ['Lab 12 Example 11 – custom exception and a constructor that throws', 'Lab 12 Task 5 – Cinema Booking exception hierarchy (pattern)'],
     scenario: 'Students pay at the campus cafeteria with a digital wallet. A payment can fail because the balance is too low or because the daily spending limit of Rs. 2000 would be exceeded. Invalid amounts must also be rejected, and a wallet cannot be opened with a negative balance.',
@@ -429,11 +429,11 @@ int main() {
       test('limit-exact', 'Omar 5000 3\nP 2000\nP 1\nT 0\n', 'Paid 2000, balance 3000\nError: Daily limit of Rs. 2000 exceeded\nInvalid: Amount must be positive', 2, true, 'Exactly at the daily limit'),
     ],
     rubric: [
-      { id: 'base', criterion: 'WalletError derives from runtime_error', marks: 1, concept: 'exception-handling', check: { type: 'regex', pattern: R`class\s+WalletError\s*:\s*public\s+(std::)?runtime_error` }, feedbackFail: 'class WalletError : public runtime_error { public: WalletError(string m) : runtime_error(m) {} };' },
-      { id: 'derived', criterion: 'Two exception classes derive from WalletError', marks: 1, concept: 'exception-handling', check: { type: 'count', pattern: R`:\s*public\s+WalletError\b`, min: 2 }, feedbackFail: 'InsufficientBalance and DailyLimitExceeded should both inherit from WalletError.' },
-      { id: 'order', criterion: 'Most specific handler first (InsufficientBalance before WalletError before exception)', marks: 1.5, concept: 'exception-handling', check: { type: 'regex', pattern: R`catch\s*\(\s*const\s+InsufficientBalance\s*&[\s\S]*catch\s*\(\s*const\s+WalletError\s*&[\s\S]*catch\s*\(\s*const\s+(std::)?exception\s*&` }, feedbackFail: 'The first matching catch wins: derived classes must come before their base classes.' },
-      { id: 'ctor-throws', criterion: 'Constructor validates and throws', marks: 1, concept: 'exception-handling', check: { type: 'regex', pattern: R`Wallet\s*\([^)]*\)[^{]*\{[^}]*throw` }, feedbackFail: 'Throw from the constructor so an invalid wallet is never created.' },
-      { id: 'no-value-catch', criterion: 'No catch by value', marks: 0.5, concept: 'exception-handling', check: { type: 'not', check: { type: 'regex', pattern: R`catch\s*\(\s*(std::)?\w+\s+\w+\s*\)` } }, feedbackFail: 'catch (exception e) copies and slices the exception; catch by const reference.' },
+      { id: 'base', criterion: 'WalletError derives from runtime_error', marks: 1, concept: 'lab12', check: { type: 'regex', pattern: R`class\s+WalletError\s*:\s*public\s+(std::)?runtime_error` }, feedbackFail: 'class WalletError : public runtime_error { public: WalletError(string m) : runtime_error(m) {} };' },
+      { id: 'derived', criterion: 'Two exception classes derive from WalletError', marks: 1, concept: 'lab12', check: { type: 'count', pattern: R`:\s*public\s+WalletError\b`, min: 2 }, feedbackFail: 'InsufficientBalance and DailyLimitExceeded should both inherit from WalletError.' },
+      { id: 'order', criterion: 'Most specific handler first (InsufficientBalance before WalletError before exception)', marks: 1.5, concept: 'lab12', check: { type: 'regex', pattern: R`catch\s*\(\s*const\s+InsufficientBalance\s*&[\s\S]*catch\s*\(\s*const\s+WalletError\s*&[\s\S]*catch\s*\(\s*const\s+(std::)?exception\s*&` }, feedbackFail: 'The first matching catch wins: derived classes must come before their base classes.' },
+      { id: 'ctor-throws', criterion: 'Constructor validates and throws', marks: 1, concept: 'lab12', check: { type: 'regex', pattern: R`Wallet\s*\([^)]*\)[^{]*\{[^}]*throw` }, feedbackFail: 'Throw from the constructor so an invalid wallet is never created.' },
+      { id: 'no-value-catch', criterion: 'No catch by value', marks: 0.5, concept: 'lab12', check: { type: 'not', check: { type: 'regex', pattern: R`catch\s*\(\s*(std::)?\w+\s+\w+\s*\)` } }, feedbackFail: 'catch (exception e) copies and slices the exception; catch by const reference.' },
     ],
     starterCode: R`#include <iostream>
 #include <stdexcept>
@@ -516,7 +516,7 @@ int main() {
   },
   {
     id: 'PRG-EXC-03', version: 1, kind: 'programming', category: 'application', difficulty: 'advanced',
-    topics: ['exception-handling'], marks: 15, createdAt: C, origin: 'curated',
+    topics: ['lab12'], marks: 15, createdAt: C, origin: 'curated',
     title: 'Step Tracker – Translating Standard Exceptions',
     sources: ['Lab 12 Task 4 – Standard Exceptions: Marks Entry (pattern)', 'Lab 12 Example 9 – stoi throws invalid_argument / out_of_range'],
     scenario: 'A fitness app imports a week of daily step counts typed by users as text. Some entries are not numbers, some are absurdly large, and some weeks contain too many entries. The importer must accept valid entries, explain every rejection clearly, and never crash.',
@@ -536,11 +536,11 @@ int main() {
       test('negative-and-zero', '2\n-5 0\n2\n1 0\n', 'Rejected: -5 is not between 0 and 50000\nDay 1: 0\nDay 1: 0\nError: No entry for day 0\nWeekly total: 0', 3, true, 'Negative value and day 0'),
     ],
     rubric: [
-      { id: 'stoi', criterion: 'Uses stoi with the position argument', marks: 1, concept: 'exception-handling', check: { type: 'regex', pattern: R`stoi\s*\(\s*\w+\s*,\s*&\s*\w+` }, feedbackFail: 'size_t pos; int v = stoi(text, &pos); then check pos == text.size() to reject "12ab".' },
-      { id: 'translate', criterion: 'stoi exceptions are caught inside parseSteps and rethrown with clearer messages', marks: 1, concept: 'exception-handling', check: { type: 'regex', pattern: R`parseSteps\s*\([^)]*\)\s*\{[\s\S]*?catch\s*\([\s\S]*?throw\s+(std::)?(invalid_argument|out_of_range)` }, feedbackFail: 'Wrap stoi in try/catch inside parseSteps and throw a new exception with a message the user understands.' },
-      { id: 'length', criterion: 'add() throws length_error', marks: 1, concept: 'exception-handling', check: { type: 'regex', pattern: R`throw\s+(std::)?length_error\s*\(` }, feedbackFail: 'A full container is reported with length_error.' },
-      { id: 'catches', criterion: 'Separate handlers for invalid_argument, out_of_range and length_error', marks: 1, concept: 'exception-handling', check: { type: 'all', checks: [{ type: 'regex', pattern: R`catch\s*\(\s*const\s+(std::)?length_error\s*&` }, { type: 'count', pattern: R`catch\s*\(\s*const\s+(std::)?(invalid_argument|out_of_range)\s*&`, min: 2 }] }, feedbackFail: 'Write one catch per exception type, each by const reference.' },
-      { id: 'private', criterion: 'StepLog data is private', marks: 1, concept: 'encapsulation', check: { type: 'not', check: { type: 'regex', pattern: R`public\s*:\s*int\s+days` } }, feedbackFail: 'Keep days[] and count private; use add()/get().' },
+      { id: 'stoi', criterion: 'Uses stoi with the position argument', marks: 1, concept: 'lab12', check: { type: 'regex', pattern: R`stoi\s*\(\s*\w+\s*,\s*&\s*\w+` }, feedbackFail: 'size_t pos; int v = stoi(text, &pos); then check pos == text.size() to reject "12ab".' },
+      { id: 'translate', criterion: 'stoi exceptions are caught inside parseSteps and rethrown with clearer messages', marks: 1, concept: 'lab12', check: { type: 'regex', pattern: R`parseSteps\s*\([^)]*\)\s*\{[\s\S]*?catch\s*\([\s\S]*?throw\s+(std::)?(invalid_argument|out_of_range)` }, feedbackFail: 'Wrap stoi in try/catch inside parseSteps and throw a new exception with a message the user understands.' },
+      { id: 'length', criterion: 'add() throws length_error', marks: 1, concept: 'lab12', check: { type: 'regex', pattern: R`throw\s+(std::)?length_error\s*\(` }, feedbackFail: 'A full container is reported with length_error.' },
+      { id: 'catches', criterion: 'Separate handlers for invalid_argument, out_of_range and length_error', marks: 1, concept: 'lab12', check: { type: 'all', checks: [{ type: 'regex', pattern: R`catch\s*\(\s*const\s+(std::)?length_error\s*&` }, { type: 'count', pattern: R`catch\s*\(\s*const\s+(std::)?(invalid_argument|out_of_range)\s*&`, min: 2 }] }, feedbackFail: 'Write one catch per exception type, each by const reference.' },
+      { id: 'private', criterion: 'StepLog data is private', marks: 1, concept: 'lab02', check: { type: 'not', check: { type: 'regex', pattern: R`public\s*:\s*int\s+days` } }, feedbackFail: 'Keep days[] and count private; use add()/get().' },
     ],
     starterCode: R`#include <iostream>
 #include <stdexcept>
@@ -632,7 +632,7 @@ int main() {
   // ------------------------------------------------------------ ENCAPSULATION
   {
     id: 'PRG-ENC-01', version: 1, kind: 'programming', category: 'code-writing', difficulty: 'easy',
-    topics: ['encapsulation'], marks: 8, createdAt: C, origin: 'curated',
+    topics: ['lab02'], marks: 8, createdAt: C, origin: 'curated',
     title: 'Smart Thermostat',
     sources: ['Encapsulation_in_CPP lecture – Program 2: validation in a setter', 'Encapsulation_in_CPP lecture – practice tasks (validate values)'],
     scenario: 'A smart thermostat only accepts target temperatures between 16 °C and 30 °C. The mobile app must not be able to put the device into an invalid state, so the temperature is stored privately and changed only through validated operations.',
@@ -653,8 +653,8 @@ int main() {
       test('maximum', '4\nS 30\nU\nS 15\nG\n', 'Already at maximum\nRejected: 15 is outside 16-30\nTarget: 30', 2, true, 'Upper bound and invalid value'),
     ],
     rubric: [
-      { id: 'private', criterion: 'target is a private data member', marks: 1, concept: 'encapsulation', check: { type: 'all', checks: [{ type: 'regex', pattern: R`private\s*:[^}]*?\bint\s+target\b|class\s+Thermostat\s*\{\s*int\s+target\b` }, { type: 'not', check: { type: 'regex', pattern: R`public\s*:\s*int\s+target\b` } }] }, feedbackFail: 'Declare int target; in the private section so code outside the class cannot set an invalid value.' },
-      { id: 'const-getter', criterion: 'getTarget() is a const member function', marks: 1, concept: 'encapsulation', check: { type: 'regex', pattern: R`int\s+getTarget\s*\(\s*\)\s*const` }, feedbackFail: 'A getter does not change the object: int getTarget() const.' },
+      { id: 'private', criterion: 'target is a private data member', marks: 1, concept: 'lab02', check: { type: 'all', checks: [{ type: 'regex', pattern: R`private\s*:[^}]*?\bint\s+target\b|class\s+Thermostat\s*\{\s*int\s+target\b` }, { type: 'not', check: { type: 'regex', pattern: R`public\s*:\s*int\s+target\b` } }] }, feedbackFail: 'Declare int target; in the private section so code outside the class cannot set an invalid value.' },
+      { id: 'const-getter', criterion: 'getTarget() is a const member function', marks: 1, concept: 'lab02', check: { type: 'regex', pattern: R`int\s+getTarget\s*\(\s*\)\s*const` }, feedbackFail: 'A getter does not change the object: int getTarget() const.' },
     ],
     starterCode: R`#include <iostream>
 using namespace std;
@@ -708,7 +708,7 @@ int main() {
   },
   {
     id: 'PRG-ENC-02', version: 1, kind: 'programming', category: 'scenario', difficulty: 'intermediate',
-    topics: ['encapsulation'], marks: 12, createdAt: C, origin: 'curated',
+    topics: ['lab02'], marks: 12, createdAt: C, origin: 'curated',
     title: 'Library Membership Card',
     sources: ['Encapsulation_in_CPP lecture – Program 3: constructor and read-only access', 'Encapsulation_in_CPP lecture – Program 4 and "not just getters and setters"', 'OOP classwork Q5 – library book'],
     scenario: 'A university library issues membership cards. A card\'s ID and holder never change after it is issued. Members may hold at most 3 books, pay Rs. 10 per day for late returns, and cannot borrow while a fine is unpaid. The fine can only change through returns and payments — never set directly.',
@@ -729,9 +729,9 @@ int main() {
       test('invalid-payments', '55 Noor\n4\nR 1\nP 5\nP -1\nS\n', 'No books to return\nPayment exceeds fine\nInvalid amount\nCard 55 (Noor): 0 book(s), fine Rs. 0', 2, true, 'Rejected operations keep the state valid'),
     ],
     rubric: [
-      { id: 'private', criterion: 'No public data members', marks: 1.5, concept: 'encapsulation', check: { type: 'all', checks: [{ type: 'regex', pattern: R`private\s*:` }, { type: 'not', check: { type: 'regex', pattern: R`public\s*:\s*(int|string|double)\s+\w+\s*[;,=]` } }] }, feedbackFail: 'Put id, holder, borrowed and fine in a private section.' },
-      { id: 'no-setters', criterion: 'No setter that can overwrite the ID, holder or fine', marks: 1.5, concept: 'encapsulation', check: { type: 'not', check: { type: 'regex', pattern: R`\bset(Id|ID|Holder|Fine|Borrowed)\s*\(` } }, feedbackFail: 'Expose meaningful operations (borrow, return, pay) instead of setters; the ID is read-only after construction.' },
-      { id: 'const-getters', criterion: 'Getters are const', marks: 1, concept: 'encapsulation', check: { type: 'count', pattern: R`get\w+\s*\(\s*\)\s*const`, min: 3 }, feedbackFail: 'Mark getters const: int getFine() const { return fine; }' },
+      { id: 'private', criterion: 'No public data members', marks: 1.5, concept: 'lab02', check: { type: 'all', checks: [{ type: 'regex', pattern: R`private\s*:` }, { type: 'not', check: { type: 'regex', pattern: R`public\s*:\s*(int|string|double)\s+\w+\s*[;,=]` } }] }, feedbackFail: 'Put id, holder, borrowed and fine in a private section.' },
+      { id: 'no-setters', criterion: 'No setter that can overwrite the ID, holder or fine', marks: 1.5, concept: 'lab02', check: { type: 'not', check: { type: 'regex', pattern: R`\bset(Id|ID|Holder|Fine|Borrowed)\s*\(` } }, feedbackFail: 'Expose meaningful operations (borrow, return, pay) instead of setters; the ID is read-only after construction.' },
+      { id: 'const-getters', criterion: 'Getters are const', marks: 1, concept: 'lab02', check: { type: 'count', pattern: R`get\w+\s*\(\s*\)\s*const`, min: 3 }, feedbackFail: 'Mark getters const: int getFine() const { return fine; }' },
     ],
     starterCode: R`#include <iostream>
 #include <string>

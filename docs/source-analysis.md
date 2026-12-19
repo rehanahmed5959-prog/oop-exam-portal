@@ -2,6 +2,62 @@
 
 Phase 2 deliverable. This report was written **before** any examination question was generated. Every question in the bank cites the source sections listed here (`sources` field).
 
+## 0. Authoritative syllabus (December 2026; supersedes §3, §4 and §8 below)
+
+The teacher's authoritative syllabus replaces the earlier topic list. Where the sections below disagree, this section wins. In particular, STL is now examinable (Lab 11), and the old nine "programming topics" were remapped onto the labs.
+
+**Labs, in sequence:** 01 Classes and Objects · 02 Access Specifiers and Static Data Members · 03 Constructors and Destructors · 04 Inheritance · 05 Inheritance Modes and Object Relationships · 06 Polymorphism · 07 Object Relationships and Virtual Functions · 08 Operator Overloading · 09 Dynamic Memory and Templates · 10 MVC (**excluded entirely**) · 11 STL (Containers, Iterators and Algorithms) · 12 Copying Objects and Exception Handling.
+
+**Two separate exams**, with separate question banks, blueprints, marking and progress tracking:
+
+| | Lab exam | Theory exam |
+|---|---|---|
+| Scope | Labs 01–09, 11, 12, using lab-manual task patterns | Lecture slides, course outline and teacher instructions, covering concepts through exception handling |
+| Question kinds | Programming tasks only | MCQ, output prediction, written answers, FURPS/FURPS+, UML class and use case diagrams |
+| Topic ids | `lab01`…`lab09`, `lab11`, `lab12` | 15 units: `oop-basics`, `uml-class`, `access-static`, `ctor-dtor`, `relationships`, `polymorphism`, `abstract-classes`, `inheritance`, `furps`, `operator-overloading`, `copying`, `exceptions`, `memory-templates`, `use-case`, `stl` |
+| Default paper (assumption, configurable) | 150 min, 50 marks: A = 2 tasks (easy/intermediate, 20 marks), B = 1 examination-level task (30 marks) | 90 min, 43 marks: A = 10 MCQ, B = 2 output, C = 3 written/FURPS, D = 1 diagram |
+
+A question may carry several topics of its own track (multi-topic questions are filed under the "mixed" category). A lab topic never appears in a theory paper, and the reverse. The mixed lab+theory paper was removed.
+
+**Remapping of the old topics to labs:** encapsulation → Lab 02; function overloading, overriding and method hiding → Lab 06; abstract classes → Lab 07; operator overloading → Lab 08; dynamic memory and templates → Lab 09; copy constructor, assignment and Rule of Three → Lab 12; exceptions → Lab 12.
+
+**Still excluded everywhere** (the validator rejects them): MVC, design patterns, Git, smart pointers, file handling (`fstream`), threads, move semantics / Rule of Five, RTTI / `dynamic_cast`, and STL headers not taught in Lab 11. STL itself is allowed only in Lab 11 questions and in the theory `stl` unit.
+
+### Items flagged for the teacher
+
+| # | Item | What the portal does |
+|---|---|---|
+| F1 | **Abstract classes**: Lab 07 ("Object Relationships and Virtual Functions") is where pure virtual functions belong in the syllabus, but the most detailed abstract-class material is in a Lab 08 manual version | Mapped to Lab 07; the Lab 08 manual is kept as a cited source |
+| F2 | **Use case diagrams**: the outline has one line (week 12) and no slides or lab | Theory unit `use-case` at introductory, standard UML level; confirm it is examined |
+| F3 | **Design patterns** appear in the course outline (CLO-4) | Excluded from both exams, following the teacher's list |
+| F4 | **File handling** appears in some manual examples | Excluded; no question uses `fstream` |
+| F5 | **STL placement**: the theory scope is "through exception handling", which comes after STL in lab order | `stl` is included as a theory unit (4 questions); confirm it is examinable in theory |
+| F6 | **Exam formats** (duration, marks, structure) were not supplied | Both presets are assumptions and fully configurable |
+
+### Coverage of the bank (132 validated questions)
+
+| Lab | Questions | | Theory unit | Questions |
+|---|---|---|---|---|
+| Lab 01 | 2 | | OOP fundamentals | 2 |
+| Lab 02 | 6 | | UML class diagrams | 11 |
+| Lab 03 | 2 | | Access and static members | 6 |
+| Lab 04 | 1 | | Constructors and destructors | 4 |
+| Lab 05 | 1 | | Relationships | 6 |
+| Lab 06 | 8 | | Polymorphism | 16 |
+| Lab 07 | 8 | | Abstract classes | 8 |
+| Lab 08 | 7 | | Inheritance | 11 |
+| Lab 09 | 13 | | FURPS/FURPS+ | 10 |
+| Lab 11 | 4 | | Operator overloading | 7 |
+| Lab 12 | 10 | | Copying | 5 |
+| | | | Exceptions | 6 |
+| | | | Memory and templates | 14 |
+| | | | Use case diagrams | 6 |
+| | | | STL | 4 |
+
+A question with two topics counts once under each topic. Lab: 39 programming tasks. Theory: 47 MCQ, 20 output, 16 written, 4 FURPS, 6 diagrams.
+
+Thin spots: Labs 01, 03, 04 and 05 have only 1–2 tasks each. These category × difficulty cells are empty: lab application/exam and mixed/easy; theory scenario/advanced, debugging/advanced and debugging/exam. The template generator (Bank page) can add verified output questions for 8 theory units and programming tasks for Lab 02 at no cost.
+
 ## 1. Document inventory
 
 51 files in `OOP_complete.zip` + 1 separately uploaded PDF (`OOP Lab 12 - Fall 2026.pdf`, byte-identical to the copy inside the zip, MD5 `b4be942b…`).
@@ -43,14 +99,14 @@ Phase 2 deliverable. This report was written **before** any examination question
 
 Classes/objects, access specifiers, scope resolution, static members, constructors/destructors, inheritance (single/multilevel/hierarchical/multiple/hybrid), access control in inheritance, association/aggregation/composition, function overloading, overriding, method hiding, upcasting, virtual functions, v-tables, diamond problem / virtual inheritance, abstract classes / pure virtual functions, operator overloading (`+ - * == < > ++ << >> [] +=`), Git/GitHub, FURPS+, dynamic memory (`new/delete/new[]/delete[]`), growing arrays, function templates, class templates, MVC, STL containers/iterators/algorithms, shallow vs deep copy, copy constructor, copy assignment, Rule of Three, exceptions (try/throw/catch, standard exceptions, stack unwinding, custom exception classes), UML class diagrams, use cases (outline only).
 
-## 3. Teacher-specified examination topics (highest authority)
+## 3. Teacher-specified examination topics (original brief; superseded by §0)
 
 From the project brief (teacher instructions):
 
 * **Programming:** Abstract Classes, Templates, Operator Overloading, Dynamic Memory Allocation, Exception Handling, Encapsulation, Function Overloading, Overriding, Method Hiding.
 * **Theory:** UML Diagrams, Use Case Diagrams, FURPS, FURPS+.
 
-## 4. Programming-oriented topics → source mapping
+## 4. Programming-oriented topics → source mapping (original; the topic ids were remapped to labs, see §0)
 
 | Topic id | Topic | Primary sources | Depth expected (from sources) |
 |---|---|---|---|
@@ -89,7 +145,7 @@ From the project brief (teacher instructions):
 * Programs are console programs, hard-coded data or simple `cin` input, ≤ ~150 lines, no files, no STL required (vector appears once incidentally in D15 Ex.9 for `at()`).
 * Our mapping: Easy ≈ lab Easy; Intermediate ≈ lab Medium; Advanced ≈ upper Medium with an extra requirement; Examination Level ≈ lab Challenge-style scenario combining 2–3 syllabus topics, sized for ~30–40 minutes.
 
-## 8. Programming restrictions and exclusions
+## 8. Programming restrictions and exclusions (original; STL is now allowed for Lab 11, see §0)
 
 * Language level: C++11–C++17 features seen in labs (`override`, `nullptr`, default member initialisers). Compiler: g++ (D11 FURPS+ example "C++17, g++"). Platform compiles with `g++ -std=c++17 -Wall`.
 * **Excluded from questions** (not in teacher list): STL containers/iterators/algorithms (`vector`, `list`, `map`, `<algorithm>`), smart pointers (`unique_ptr`, `shared_ptr`), design patterns (Singleton/Factory/Observer), MVC, file handling (`fstream`), Git, threads, move semantics / Rule of Five, `dynamic_cast`/RTTI. The validator rejects any question whose reference solution includes `<vector>`, `<list>`, `<map>`, `<set>`, `<algorithm>`, `<memory>`, `<fstream>`, `<thread>` or uses `std::move`, `unique_ptr`, `shared_ptr`.
